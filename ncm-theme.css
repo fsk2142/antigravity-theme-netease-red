@@ -1,7 +1,7 @@
 /* __AG_PLUGIN_NCM_THEME_START__ */
 /* ============================================================================
- * 网易云音乐标准红主题补丁 (NetEase Cloud Music Red Theme · v0.1.2 云村律动融合版)
- * @ncm-version: 0.1.2
+ * 网易云音乐标准红主题补丁 (NetEase Cloud Music Red Theme · v0.1.3 云村律动多面板版)
+ * @ncm-version: 0.1.3
  * 兼容：船板 Antigravity 主题补丁 v6.0.x ~ v6.1.7+ (user/custom.css 无损改装层)
  *       Antigravity 2.34.0+ / 2.35.x / 2.36.0+ / 2.37.0+
  * ============================================================================ */
@@ -551,6 +551,7 @@ html:not([data-ncm-theme]) .ncm-playhead-dot {
 html[data-ncm-theme]:not(#__ncm_s) :is(
   .agy-sidebar-row[data-selected="true"],
   [data-testid="conversation-row-sidebar"][data-selected="true"],
+  [data-testid="subagent-node"][data-selected="true"],
   .bg-sidebar [data-active="true"],
   .bg-sidebar [aria-selected="true"]
 ) {
@@ -563,15 +564,25 @@ html[data-ncm-theme]:not(#__ncm_s) :is(
 
 html[data-ncm-theme]:not(#__ncm_s) :is(
   .agy-sidebar-row[data-selected="true"],
-  [data-testid="conversation-row-sidebar"][data-selected="true"]
+  [data-testid="conversation-row-sidebar"][data-selected="true"],
+  [data-testid="subagent-node"][data-selected="true"]
 ) :is(span, svg) {
   color: #EC4141 !important;
 }
 
-/* 侧栏运行中会话「正在播放」呼吸红条与迷你三柱音阶 */
+html[data-ncm-theme]:not(#__ncm_s) [data-side-panel-strip] [data-tab-id][data-active="true"] {
+  color: #EC4141 !important;
+  box-shadow: inset 0 -2px 0 #EC4141 !important;
+}
+
+/* 侧栏运行中会话、子 Agent 节点与副栏 Tab「正在播放」呼吸红条与迷你三柱音阶 */
 html[data-ncm-theme]:not(#__ncm_s) [data-ncm-now-playing="1"] {
   position: relative;
   animation: ncm-playing-pulse 1.6s ease-in-out infinite;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) [data-side-panel-strip] [data-tab-id][data-ncm-now-playing="1"] {
+  padding-right: 24px !important;
 }
 
 .ncm-mini-eq {
@@ -586,6 +597,11 @@ html[data-ncm-theme]:not(#__ncm_s) [data-ncm-now-playing="1"] {
   pointer-events: none;
   z-index: 2;
   transition: opacity 0.14s ease;
+}
+
+.ncm-mini-eq--tab {
+  right: 6px;
+  height: 9px;
 }
 
 /* 用云村迷你三柱均衡器无损替代原生加载动画，避免右侧图标重叠（仅隐藏视觉，零破坏 React 节点） */
@@ -646,8 +662,11 @@ html[data-ncm-theme]:not(#__ncm_s) svg[data-ncm-ws-icon="closed"] > * {
 html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) :is(
   #antigravity\.agentSidePanelInputBox,
   [id="antigravity.agentSidePanelInputBox"],
+  [data-side-panel-composer],
+  [data-testid="side-question-tab-composer"],
   .surface-composer,
-  .surface-composer.bg-card-border
+  .surface-composer.bg-card-border,
+  .surface-composer-card
 ):focus-within {
   border-color: var(--ag-seal-chat-focus-border, rgba(236, 65, 65, 0.60)) !important;
   box-shadow: var(--ag-seal-chat-focus-shadow) !important;
@@ -757,7 +776,7 @@ html[data-ncm-theme]:not(#__ncm_s) .ncm-settle-pulse {
   transition: top 0.16s ease, opacity 0.16s ease;
 }
 
-html[data-ncm-theme][data-ncm-streaming="1"]:not(#__ncm_s) .ncm-eq-dock {
+html[data-ncm-theme]:not(#__ncm_s) .ncm-eq-dock[data-ncm-eq-active="1"] {
   display: flex;
 }
 
@@ -771,7 +790,7 @@ html[data-ncm-theme][data-ncm-streaming="1"]:not(#__ncm_s) .ncm-eq-dock {
   transform: scaleY(0.22);
 }
 
-html[data-ncm-theme][data-ncm-streaming="1"]:not(#__ncm_s) .ncm-eq-col {
+html[data-ncm-theme]:not(#__ncm_s) .ncm-eq-dock[data-ncm-eq-active="1"] .ncm-eq-col {
   will-change: transform;
   animation: ncm-spectrum-bar var(--ncm-eq-dur, 0.9s) ease-in-out var(--ncm-eq-del, 0s) infinite;
 }
@@ -835,10 +854,14 @@ html[data-ncm-theme]:not(#__ncm_s) [data-ncm-track-hdr="1"] {
   padding-left: 26px !important;
 }
 
-/* 思考过程折叠标题编曲红线 */
+/* 思考过程折叠标题编曲红线 & 工具调用音轨红边 */
 html[data-ncm-theme]:not(#__ncm_s) :is([data-testid="worked-for-collapsible"], [data-ncm-thinking-hdr="1"]) {
   border-left: 2px solid rgba(236, 65, 65, 0.52) !important;
   padding-left: 8px !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is([data-testid="tool-call-card"], [data-testid*="tool-call"]) {
+  border-left: 2px solid rgba(236, 65, 65, 0.38) !important;
 }
 
 html[data-ncm-theme]:not(#__ncm_s) :is([data-markdown-root], .prose, .markdown) a:not(.inline-pill) {

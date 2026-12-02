@@ -1,15 +1,15 @@
 /* __AG_PLUGIN_NCM_THEME_START__ */
 /**
- * 网易云音乐标准红主题扩展脚本 (NetEase Cloud Music Red Theme · v0.1.2 云村律动融合版)
- * @ncm-version: 0.1.2
+ * 网易云音乐标准红主题扩展脚本 (NetEase Cloud Music Red Theme · v0.1.3 云村律动多面板版)
+ * @ncm-version: 0.1.3
  * 兼容：船板 Antigravity 主题补丁 v6.0.x ~ v6.1.7+ (user/custom.js 沙箱)
  *
- * v0.1.2 实机审查全量修复：
- *   1. domObserver 无条件挂载于 document.documentElement，并补齐 DOMContentLoaded 回退（解决 body 未就绪冷启动失活）
- *   2. findProjectFolderIconWrap 直接识别 Antigravity 2.37.0 真实属性 [data-project-icon="folder"] / [data-testid="project-header-icon"]
- *   3. ensureNcmStyleActive 每次复核 #ncm-theme-isolated-style 位置，被移至 #ag-custom-fonts 后时自动回位其前
- *   4. 船板「跟随系统」开关改为冒泡阶段 + 延时读取最终 aria-checked，彻底消除双 capture 监听竞态
- *   5. 清理未赋值的 data-ncm-play-btn 死代码，统一使用实机验证的 send-button / input-cancel-button 锚点
+ * v0.1.3 增强与修复：
+ *   1. 多面板按需 42 柱 EQ Dock 池：支持主对话、子 Agent 面板（含只读运行态）、旁白追问、分屏多对话与悬浮输入框同时显示各自律动条
+ *   2. 排队条/审批卡智能避让 + 按矩形相交精准遮挡检测 + 320ms 轻量位置对齐守护（仅在有活跃律动条时运行）
+ *   3. 侧栏 [data-testid="subagent-node"] 与副栏 [data-side-panel-strip] [data-tab-id] 补齐「正在播放」呼吸红条与迷你三柱均衡器
+ *   4. 子 Agent / 旁白追问面板补齐思考过程红线与 MutationObserver 监听锚点
+ *   5. 识别 Swarm 协作侧栏插件帧（plugin://swarm--*），同步应用云村红主题
  */
 ;(() => {
   const NCM_NS = 'ncm-theme-ncm';
@@ -19,17 +19,24 @@
   const END_MARKER = '/*' + ' __AG_PLUGIN_NCM_THEME_END__ ' + '*/';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const IS_TOP_WINDOW = window.top === window;
+  const IS_SWARM_PLUGIN_FRAME = !!(
+    typeof window.location === 'object' &&
+    window.location &&
+    ((window.location.protocol === 'plugin:' && /^swarm--/i.test(window.location.hostname || '')) ||
+      /^plugin:\/\/swarm--/i.test(String(window.location.href || '')))
+  );
+  if (!IS_TOP_WINDOW && !IS_SWARM_PLUGIN_FRAME) return;
 
   let disposed = false;
   let applyTimerId = 0;
   let builtinRetryTimerId = 0;
   let followSyncTimerId = 0;
   let resizeRafId = 0;
-  let wasStreaming = false;
-  let eqDockEl = null;
-  let eqLastGeom = '';
-  let composerResizeObs = null;
-  let observedComposerEl = null;
+  let eqAlignTimerId = 0;
+  const eqDockMap = new Map(); // anchorEl -> { dock, lastGeom, kind }
+  const streamingSet = new Set(); // active anchorEls from previous tick
+  const activeObservedEls = new Set();
+  let sharedResizeObs = null;
   const bootTimers = [];
   const boundListeners = [];
 
@@ -190,12 +197,31 @@
     boundListeners.push({ el, type, handler, options });
   };
 
-  const disconnectComposerResizeObs = () => {
-    if (composerResizeObs) {
-      try { composerResizeObs.disconnect(); } catch {}
-      composerResizeObs = null;
+  const stopEqAlignTimer = () => {
+    if (eqAlignTimerId) {
+      clearInterval(eqAlignTimerId);
+      eqAlignTimerId = 0;
     }
-    observedComposerEl = null;
+  };
+
+  const disconnectAllResizeObs = () => {
+    if (sharedResizeObs) {
+      try { sharedResizeObs.disconnect(); } catch {}
+      sharedResizeObs = null;
+    }
+    activeObservedEls.clear();
+  };
+
+  const clearEqDockPool = () => {
+    stopEqAlignTimer();
+    disconnectAllResizeObs();
+    eqDockMap.forEach((entry) => {
+      try {
+        if (entry && entry.dock) entry.dock.remove();
+      } catch {}
+    });
+    eqDockMap.clear();
+    streamingSet.clear();
   };
 
   const clearEnhancedAttributes = () => {
@@ -206,24 +232,19 @@
     if (document.documentElement) {
       document.documentElement.removeAttribute('data-ncm-streaming');
     }
-    wasStreaming = false;
-    disconnectComposerResizeObs();
+    clearEqDockPool();
   };
 
   const removeVisualDecorations = () => {
     document
       .querySelectorAll(`[data-ncm-owned="${NCM_NS}"]:not([data-ncm-preset-btn]):not(#${ISOLATED_STYLE_ID})`)
       .forEach((el) => el.remove());
-    eqDockEl = null;
-    eqLastGeom = '';
     clearEnhancedAttributes();
   };
 
   const removeAllOwnedNodes = () => {
     removeIsolatedStyle();
     document.querySelectorAll(`[data-ncm-owned="${NCM_NS}"]`).forEach((el) => el.remove());
-    eqDockEl = null;
-    eqLastGeom = '';
     clearEnhancedAttributes();
     if (document.documentElement) {
       document.documentElement.removeAttribute('data-ncm-theme');
@@ -237,7 +258,14 @@
       return null;
     }
     if (!ensureNcmStyleActive(true)) return null;
-    return mode === 'auto' ? resolveSystemPolarity() : mode; // 'light' | 'dark'
+    if (mode === 'auto') {
+      if (IS_SWARM_PLUGIN_FRAME && document.documentElement) {
+        const hostDataTheme = document.documentElement.getAttribute('data-theme');
+        if (hostDataTheme === 'dark' || hostDataTheme === 'light') return hostDataTheme;
+      }
+      return resolveSystemPolarity();
+    }
+    return mode; // 'light' | 'dark'
   };
 
   const ensureTopBar = () => {
@@ -250,16 +278,9 @@
     document.body.appendChild(bar);
   };
 
-  const ensureEqDock = () => {
+  const createEqDockElement = () => {
     if (!IS_TOP_WINDOW || !document.body || isEqDockDisabled()) return null;
-    if (eqDockEl && eqDockEl.isConnected) return eqDockEl;
-    const existing = document.getElementById('ncm-eq-dock');
-    if (existing) {
-      eqDockEl = existing;
-      return eqDockEl;
-    }
     const dock = markPluginNode(document.createElement('div'));
-    dock.id = 'ncm-eq-dock';
     dock.className = 'ncm-eq-dock';
     dock.setAttribute('aria-hidden', 'true');
     const barCount = 42;
@@ -277,33 +298,121 @@
       dock.appendChild(bar);
     }
     document.body.appendChild(dock);
-    eqDockEl = dock;
-    eqLastGeom = '';
-    return eqDockEl;
+    return dock;
   };
 
-  const findMainComposerEl = () => {
-    const candidates = document.querySelectorAll(
-      '#antigravity\\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], .surface-composer'
+  const isVisibleRect = (el, minW = 1, minH = 1) => {
+    if (!el || typeof el.getBoundingClientRect !== 'function') return false;
+    const r = el.getBoundingClientRect();
+    return r.width >= minW && r.height >= minH && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+  };
+
+  const hasVisibleCancelBtn = (scope) => {
+    if (!scope || typeof scope.querySelectorAll !== 'function') return false;
+    const btns = scope.querySelectorAll(
+      'button[data-testid="input-cancel-button"], button[aria-label*="停止"], button[aria-label*="Stop" i], button[aria-label*="Cancel" i]'
     );
-    for (let i = 0; i < candidates.length; i += 1) {
-      const el = candidates[i];
-      if (!el || typeof el.getBoundingClientRect !== 'function') continue;
-      if (el.classList && el.classList.contains('agy-floating-composer-pill')) continue;
-      if (el.closest && el.closest(
-        '[data-testid="side-question-tab-composer"], [data-testid="side-question-tab-content"], [data-side-panel-composer], [role="dialog"]'
-      )) {
-        continue;
+    for (let i = 0; i < btns.length; i += 1) {
+      const btn = btns[i];
+      if (!btn || btn.disabled) continue;
+      if (isVisibleRect(btn, 4, 4)) return true;
+    }
+    return false;
+  };
+
+  const SUBPANE_SCOPE_SEL = '[data-media-drop-scope="subpane"], [data-testid="side-question-tab-content"], [data-pane-id]';
+  const PANEL_SCOPE_SEL = '[data-testid="side-question-tab-content"], [data-media-drop-scope="subpane"], [data-testid="subagent-tab-conversation"], [data-testid="side-question-tab-conversation"], [data-testid="conversation-view"], [data-pane-id]';
+  const RUN_INDICATOR_SEL = '[data-testid="status-loading-spinner"], [aria-busy="true"], [role="progressbar"], .animate-spin';
+
+  const hasSubpaneRunningState = (subScope) => {
+    if (!subScope) return false;
+    if (hasVisibleCancelBtn(subScope)) return true;
+    const runInd = subScope.querySelector(RUN_INDICATOR_SEL);
+    if (runInd && isVisibleRect(runInd, 2, 2)) return true;
+    const paneHost = subScope.closest ? (subScope.closest('[data-pane-id], [data-testid="aux-pane-split"]') || subScope) : subScope;
+    const activeTab = paneHost && paneHost.querySelector
+      ? paneHost.querySelector('[data-side-panel-strip] [data-tab-id][data-active="true"]')
+      : null;
+    if (activeTab && (activeTab.getAttribute('aria-busy') === 'true' || activeTab.querySelector(RUN_INDICATOR_SEL))) {
+      return true;
+    }
+    return false;
+  };
+
+  const findActiveStreamingTargets = () => {
+    const targets = [];
+    const seenAnchors = new Set();
+    const coveredSubpanes = new Set();
+
+    // A 类：全部可见输入框（主对话、子 Agent 副栏、旁白追问、分屏多对话、悬浮展开框）
+    const rawComposers = Array.from(document.querySelectorAll(
+      '#antigravity\\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"], [data-testid="side-question-tab-composer"], [data-side-panel-composer], .surface-composer'
+    ));
+    const composerList = rawComposers.filter((el) => {
+      if (!el || !el.isConnected) return false;
+      if (el.classList && el.classList.contains('agy-floating-composer-pill')) return false;
+      if (el.closest && el.closest('[role="dialog"]')) return false;
+      if (!isVisibleRect(el, 120, 24)) return false;
+      // 去重：若某容器内含另一已命中的更内层 .surface-composer，则保留内层最精准卡片
+      for (let i = 0; i < rawComposers.length; i += 1) {
+        const other = rawComposers[i];
+        if (other !== el && el.contains(other) && !(other.classList && other.classList.contains('agy-floating-composer-pill')) && isVisibleRect(other, 120, 24)) {
+          return false;
+        }
       }
-      const rect = el.getBoundingClientRect();
-      if (rect.width >= 160 && rect.height >= 28 && rect.bottom > 0 && rect.top < window.innerHeight) {
-        return el;
+      return true;
+    });
+
+    const selRow = document.querySelector(
+      '.agy-sidebar-row[data-selected="true"], [data-testid="conversation-row-sidebar"][data-selected="true"], [data-testid="subagent-node"][data-selected="true"]'
+    );
+    const mainSidebarBusy = Boolean(
+      selRow && (selRow.getAttribute('aria-busy') === 'true' || selRow.querySelector('[data-testid="status-loading-spinner"]'))
+    );
+
+    for (let i = 0; i < composerList.length; i += 1) {
+      const comp = composerList[i];
+      const subScope = comp.closest ? comp.closest(SUBPANE_SCOPE_SEL) : null;
+      const panelScope = comp.closest ? comp.closest(PANEL_SCOPE_SEL) : null;
+      let streaming = hasVisibleCancelBtn(comp);
+      if (!streaming && panelScope) {
+        streaming = hasVisibleCancelBtn(panelScope);
+      }
+      if (!streaming && subScope) {
+        streaming = hasSubpaneRunningState(subScope);
+      } else if (!streaming && !subScope && mainSidebarBusy) {
+        streaming = true;
+      }
+      if (subScope) coveredSubpanes.add(subScope);
+      if (streaming && !seenAnchors.has(comp)) {
+        seenAnchors.add(comp);
+        targets.push({ anchorEl: comp, kind: 'composer' });
       }
     }
-    return null;
+
+    // B 类：无输入框的只读运行态子 Agent 对话容器
+    const subagentPanes = document.querySelectorAll('[data-testid="subagent-tab-conversation"]');
+    for (let i = 0; i < subagentPanes.length; i += 1) {
+      const pane = subagentPanes[i];
+      if (!pane || !pane.isConnected || !isVisibleRect(pane, 140, 80)) continue;
+      const subScope = pane.closest ? pane.closest(SUBPANE_SCOPE_SEL) : null;
+      if (subScope && coveredSubpanes.has(subScope)) continue;
+      if (seenAnchors.has(pane)) continue;
+      if (hasSubpaneRunningState(subScope || pane)) {
+        seenAnchors.add(pane);
+        targets.push({ anchorEl: pane, kind: 'subagent-pane' });
+      }
+    }
+
+    return targets;
   };
 
-  const hasActiveModalOrTooltip = () => {
+  const rectsIntersect = (a, b) => {
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  };
+
+  const isRectObscuredByOverlay = (left, top, width, height) => {
+    const eqRect = { left, top, right: left + width, bottom: top + height };
     const dialogs = document.querySelectorAll('[role="dialog"], .settings-modal-container');
     for (let i = 0; i < dialogs.length; i += 1) {
       const d = dialogs[i];
@@ -316,50 +425,125 @@
         continue;
       }
       const r = d.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) return true;
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (d.classList && d.classList.contains('settings-modal-container')) return true;
+      if (rectsIntersect(eqRect, r)) return true;
     }
     const tt = document.getElementById('ag-live-metrics-tooltip');
-    if (tt && tt.getAttribute('data-visible') === '1') return true;
+    if (tt && tt.getAttribute('data-visible') === '1') {
+      const tr = tt.getBoundingClientRect();
+      if (tr.width > 0 && tr.height > 0 && rectsIntersect(eqRect, tr)) return true;
+    }
     return false;
   };
 
-  const positionEqDock = (force = false) => {
-    if (!IS_TOP_WINDOW || isEqDockDisabled()) return;
-    if (!eqDockEl || !eqDockEl.isConnected) return;
-    if (!force && !wasStreaming) return;
-    const composer = findMainComposerEl();
-    if (!composer) {
-      eqDockEl.style.opacity = '0';
-      eqLastGeom = '';
-      return;
+  const computeComposerAnchorTop = (composer, rect) => {
+    let anchorTop = rect.top;
+    const containers = [];
+    if (composer.parentElement) containers.push(composer.parentElement);
+    const outer = composer.closest ? composer.closest('[data-side-panel-composer], [data-testid="side-question-tab-composer"], .agy-floating-composer-expanded') : null;
+    if (outer && outer !== composer && outer !== composer.parentElement) containers.push(outer);
+    for (let ci = 0; ci < containers.length; ci += 1) {
+      const cNode = containers[ci];
+      if (!cNode || !cNode.children) continue;
+      for (let si = 0; si < cNode.children.length; si += 1) {
+        const sib = cNode.children[si];
+        if (!sib || sib === composer || typeof sib.getBoundingClientRect !== 'function') continue;
+        if (typeof sib.contains === 'function' && sib.contains(composer)) continue;
+        if (sib.hasAttribute && sib.hasAttribute('data-ncm-owned')) continue;
+        if (sib.classList && sib.classList.contains('ncm-eq-dock')) continue;
+        const sr = sib.getBoundingClientRect();
+        if (sr && sr.width >= 80 && sr.height >= 16 && sr.bottom <= rect.top + 16 && sr.top < anchorTop && (rect.top - sr.top) <= 240) {
+          anchorTop = sr.top;
+        }
+      }
     }
-    const rect = composer.getBoundingClientRect();
-    const l = Math.round(rect.left);
-    const w = Math.round(rect.width);
-    const top = Math.max(6, Math.round(rect.top - 30));
-    const hiddenByOverlay = hasActiveModalOrTooltip();
-    const geom = `${l},${w},${top},${hiddenByOverlay ? '1' : '0'}`;
-    if (geom === eqLastGeom) return;
-    eqLastGeom = geom;
-    eqDockEl.style.left = `${l}px`;
-    eqDockEl.style.width = `${w}px`;
-    eqDockEl.style.top = `${top}px`;
-    eqDockEl.style.opacity = hiddenByOverlay ? '0' : '';
+    return Math.max(6, Math.round(anchorTop - 30));
   };
 
-  const bindComposerResizeObs = (composer) => {
-    if (disposed || !composer || composer === observedComposerEl || typeof ResizeObserver !== 'function') return;
-    disconnectComposerResizeObs();
-    observedComposerEl = composer;
-    composerResizeObs = new ResizeObserver(() => {
-      if (disposed || !wasStreaming) return;
-      if (resizeRafId) return;
-      resizeRafId = requestAnimationFrame(() => {
-        resizeRafId = 0;
-        if (!disposed) positionEqDock(true);
-      });
+  const positionSingleEqDock = (anchorEl, entry) => {
+    if (!IS_TOP_WINDOW || isEqDockDisabled() || !entry || !entry.dock || !entry.dock.isConnected) return;
+    if (!anchorEl || !anchorEl.isConnected || !isVisibleRect(anchorEl, 120, 24)) {
+      entry.dock.style.opacity = '0';
+      entry.lastGeom = '';
+      return;
+    }
+    const rect = anchorEl.getBoundingClientRect();
+    let l;
+    let w;
+    let top;
+    if (entry.kind === 'subagent-pane') {
+      l = Math.round(rect.left + 12);
+      w = Math.max(120, Math.round(rect.width - 24));
+      top = Math.max(6, Math.round(rect.bottom - 30));
+    } else {
+      l = Math.round(rect.left);
+      w = Math.round(rect.width);
+      top = computeComposerAnchorTop(anchorEl, rect);
+    }
+    const hiddenByOverlay = isRectObscuredByOverlay(l, top, w, 26);
+    const geom = `${l},${w},${top},${hiddenByOverlay ? '1' : '0'}`;
+    if (geom === entry.lastGeom) return;
+    entry.lastGeom = geom;
+    entry.dock.style.left = `${l}px`;
+    entry.dock.style.width = `${w}px`;
+    entry.dock.style.top = `${top}px`;
+    entry.dock.style.opacity = hiddenByOverlay ? '0' : '';
+  };
+
+  const positionAllEqDocks = () => {
+    if (!IS_TOP_WINDOW || isEqDockDisabled()) return;
+    eqDockMap.forEach((entry, anchorEl) => {
+      positionSingleEqDock(anchorEl, entry);
     });
-    composerResizeObs.observe(composer);
+  };
+
+  const syncResizeObservers = (activeAnchors) => {
+    if (disposed || typeof ResizeObserver !== 'function') return;
+    if (activeAnchors.length === 0) {
+      disconnectAllResizeObs();
+      return;
+    }
+    if (!sharedResizeObs) {
+      sharedResizeObs = new ResizeObserver(() => {
+        if (disposed || eqDockMap.size === 0 || resizeRafId) return;
+        resizeRafId = requestAnimationFrame(() => {
+          resizeRafId = 0;
+          if (!disposed) positionAllEqDocks();
+        });
+      });
+    }
+    const desired = new Set(activeAnchors);
+    activeObservedEls.forEach((el) => {
+      if (!desired.has(el)) {
+        try { sharedResizeObs.unobserve(el); } catch {}
+        activeObservedEls.delete(el);
+      }
+    });
+    desired.forEach((el) => {
+      if (!activeObservedEls.has(el)) {
+        try {
+          sharedResizeObs.observe(el);
+          activeObservedEls.add(el);
+        } catch {}
+      }
+    });
+  };
+
+  const ensureEqAlignTimer = () => {
+    if (eqDockMap.size === 0) {
+      stopEqAlignTimer();
+      return;
+    }
+    if (!eqAlignTimerId) {
+      eqAlignTimerId = setInterval(() => {
+        if (disposed || eqDockMap.size === 0) {
+          stopEqAlignTimer();
+          return;
+        }
+        positionAllEqDocks();
+      }, 320);
+    }
   };
 
   const playCompletionChime = () => {
@@ -388,10 +572,11 @@
     } catch {}
   };
 
-  const triggerSettlePulse = () => {
-    let btns = document.querySelectorAll('button[data-testid="send-button"], .agy-send-button');
+  const triggerSettlePulseFor = (anchorEl) => {
+    if (!anchorEl || typeof anchorEl.querySelectorAll !== 'function') return;
+    let btns = anchorEl.querySelectorAll('button[data-testid="send-button"], .agy-send-button');
     if (btns.length === 0) {
-      btns = document.querySelectorAll('button[data-testid="voice-start-button"]');
+      btns = anchorEl.querySelectorAll('button[data-testid="voice-start-button"]');
     }
     btns.forEach((btn) => {
       if (!btn || !btn.classList) return;
@@ -405,43 +590,63 @@
 
   const syncStreamingState = () => {
     if (!IS_TOP_WINDOW || !document.documentElement) return;
-    const composer = findMainComposerEl();
-    let isStreaming = false;
-    if (composer) {
-      const cancelBtn = composer.querySelector(
-        'button[data-testid="input-cancel-button"], button[aria-label*="停止"], button[aria-label*="Stop" i], button[aria-label*="Cancel" i]'
-      );
-      if (cancelBtn) {
-        const r = cancelBtn.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0 && !cancelBtn.disabled) {
-          isStreaming = true;
+    const targets = findActiveStreamingTargets();
+    const nextMap = new Map();
+    for (let i = 0; i < targets.length; i += 1) {
+      nextMap.set(targets[i].anchorEl, targets[i]);
+    }
+
+    let anyCompleted = false;
+    streamingSet.forEach((prevAnchor) => {
+      if (!nextMap.has(prevAnchor)) {
+        if (prevAnchor && prevAnchor.isConnected && isVisibleRect(prevAnchor, 120, 24)) {
+          triggerSettlePulseFor(prevAnchor);
+          anyCompleted = true;
         }
+        streamingSet.delete(prevAnchor);
       }
-      if (!isStreaming) {
-        const selRow = document.querySelector(
-          '.agy-sidebar-row[data-selected="true"], [data-testid="conversation-row-sidebar"][data-selected="true"]'
-        );
-        if (selRow && (selRow.getAttribute('aria-busy') === 'true' || selRow.querySelector('[data-testid="status-loading-spinner"]'))) {
-          isStreaming = true;
+    });
+    if (anyCompleted && isSoundEnabled()) {
+      playCompletionChime();
+    }
+
+    if (!isEqDockDisabled()) {
+      eqDockMap.forEach((entry, anchorEl) => {
+        if (!nextMap.has(anchorEl)) {
+          try {
+            if (entry && entry.dock) entry.dock.remove();
+          } catch {}
+          eqDockMap.delete(anchorEl);
         }
-      }
+      });
+
+      nextMap.forEach((t, anchorEl) => {
+        streamingSet.add(anchorEl);
+        let entry = eqDockMap.get(anchorEl);
+        if (!entry || !entry.dock || !entry.dock.isConnected) {
+          const dock = createEqDockElement();
+          if (dock) {
+            entry = { dock, lastGeom: '', kind: t.kind };
+            eqDockMap.set(anchorEl, entry);
+          }
+        } else {
+          entry.kind = t.kind;
+        }
+        if (entry && entry.dock) {
+          entry.dock.setAttribute('data-ncm-eq-active', '1');
+          positionSingleEqDock(anchorEl, entry);
+        }
+      });
+
+      syncResizeObservers(Array.from(eqDockMap.keys()));
+      ensureEqAlignTimer();
+    } else {
+      nextMap.forEach((_, anchorEl) => streamingSet.add(anchorEl));
+      clearEqDockPool();
     }
-    if (!composer) {
-      wasStreaming = false;
-      document.documentElement.removeAttribute('data-ncm-streaming');
-      disconnectComposerResizeObs();
-      return;
-    }
-    if (wasStreaming && !isStreaming) {
-      triggerSettlePulse();
-      if (isSoundEnabled()) playCompletionChime();
-    }
-    wasStreaming = isStreaming;
-    if (isStreaming) {
-      ensureEqDock();
-      bindComposerResizeObs(composer);
+
+    if (nextMap.size > 0) {
       document.documentElement.setAttribute('data-ncm-streaming', '1');
-      positionEqDock(true);
     } else {
       document.documentElement.removeAttribute('data-ncm-streaming');
     }
@@ -498,30 +703,42 @@
     });
 
     const RUN_SEL = '[data-testid="status-loading-spinner"], [aria-busy="true"], [role="progressbar"], .animate-spin';
-    const rows = document.querySelectorAll('.agy-sidebar-row, [data-testid="conversation-row-sidebar"]');
-    rows.forEach((row) => {
-      if (!row || typeof row.querySelector !== 'function') return;
-      const isRun = row.getAttribute('aria-busy') === 'true' || Boolean(row.querySelector(RUN_SEL));
-      const existingEq = row.querySelector('.ncm-mini-eq');
+    const syncMiniEqTarget = (el, isRun, isTab) => {
+      if (!el || typeof el.querySelector !== 'function') return;
+      const existingEq = el.querySelector('.ncm-mini-eq');
       if (isRun) {
-        if (row.getAttribute('data-ncm-now-playing') !== '1') {
-          row.setAttribute('data-ncm-now-playing', '1');
+        if (el.getAttribute('data-ncm-now-playing') !== '1') {
+          el.setAttribute('data-ncm-now-playing', '1');
         }
         if (!existingEq) {
           const eq = markPluginNode(document.createElement('span'));
-          eq.className = 'ncm-mini-eq';
+          eq.className = isTab ? 'ncm-mini-eq ncm-mini-eq--tab' : 'ncm-mini-eq';
           eq.setAttribute('aria-hidden', 'true');
           for (let k = 0; k < 3; k += 1) {
             eq.appendChild(document.createElement('span'));
           }
-          row.appendChild(eq);
+          el.appendChild(eq);
         }
       } else {
-        if (row.getAttribute('data-ncm-now-playing') === '1') {
-          row.removeAttribute('data-ncm-now-playing');
+        if (el.getAttribute('data-ncm-now-playing') === '1') {
+          el.removeAttribute('data-ncm-now-playing');
         }
         if (existingEq) existingEq.remove();
       }
+    };
+
+    const rows = document.querySelectorAll('.agy-sidebar-row, [data-testid="conversation-row-sidebar"], [data-testid="subagent-node"]');
+    rows.forEach((row) => {
+      if (!row || typeof row.querySelector !== 'function') return;
+      const isRun = row.getAttribute('aria-busy') === 'true' || Boolean(row.querySelector(RUN_SEL));
+      syncMiniEqTarget(row, isRun, false);
+    });
+
+    const panelTabs = document.querySelectorAll('[data-side-panel-strip] [data-tab-id]');
+    panelTabs.forEach((tab) => {
+      if (!tab || typeof tab.querySelector !== 'function') return;
+      const isRun = tab.getAttribute('aria-busy') === 'true' || Boolean(tab.querySelector(RUN_SEL));
+      syncMiniEqTarget(tab, isRun, true);
     });
   };
 
@@ -544,9 +761,9 @@
       firstChild.setAttribute('data-ncm-track-hdr', '1');
     });
 
-    // 2) 思考过程折叠标题编曲红线
+    // 2) 思考过程折叠标题编曲红线（覆盖主对话、子 Agent 面板、旁白追问面板）
     const thinkBtns = document.querySelectorAll(
-      '[data-markdown-root] button[aria-expanded]:not([data-ncm-thinking-hdr="1"]), [data-testid="conversation-view"] button[aria-expanded]:not([data-ncm-thinking-hdr="1"])'
+      '[data-markdown-root] button[aria-expanded]:not([data-ncm-thinking-hdr="1"]), [data-testid="conversation-view"] button[aria-expanded]:not([data-ncm-thinking-hdr="1"]), [data-testid="subagent-tab-conversation"] button[aria-expanded]:not([data-ncm-thinking-hdr="1"]), [data-testid="side-question-tab-conversation"] button[aria-expanded]:not([data-ncm-thinking-hdr="1"]), [data-media-drop-scope="subpane"] button[aria-expanded]:not([data-ncm-thinking-hdr="1"])'
     );
     thinkBtns.forEach((btn) => {
       if (btn.closest && btn.closest('.surface-composer, [data-testid="conversation-list-sidebar"]')) return;
@@ -714,9 +931,11 @@
         html.setAttribute('data-ncm-theme', effective);
       }
 
-      ensureTopBar();
-      syncStreamingState();
-      syncSidebarEnhancements();
+      if (IS_TOP_WINDOW) {
+        ensureTopBar();
+        syncStreamingState();
+        syncSidebarEnhancements();
+      }
       syncMarkdownEnhancements();
 
       document.querySelectorAll('.ag-live-metrics-pill').forEach((pill) => {
@@ -764,7 +983,7 @@
   }
 
   const RELEVANT_QUERY_SEL =
-    '[data-ag-theme-toggle-group="1"], #ag-token-analytics-panel, .ag-live-metrics-pill, .ag-ta-track-inner, button[data-testid="input-cancel-button"], button[data-testid="send-button"], [data-testid="status-loading-spinner"], button[data-testid="project-header"], [data-project-icon="folder"], .md-code-surface, [role="dialog"]';
+    '[data-ag-theme-toggle-group="1"], #ag-token-analytics-panel, .ag-live-metrics-pill, .ag-ta-track-inner, button[data-testid="input-cancel-button"], button[data-testid="send-button"], [data-testid="status-loading-spinner"], button[data-testid="project-header"], [data-project-icon="folder"], [data-testid="subagent-tab-conversation"], [data-testid="side-question-tab-conversation"], [data-testid="subagent-node"], [data-side-panel-composer], [data-testid="side-question-tab-composer"], [data-side-panel-strip], [data-tab-id], .md-code-surface, [role="dialog"]';
 
   const isRelevantAttrTarget = (el) => {
     if (!el || el.nodeType !== 1) return false;
@@ -774,8 +993,26 @@
     const role = el.getAttribute ? (el.getAttribute('role') || '') : '';
     if (role === 'dialog') return true;
     const tid = el.getAttribute ? (el.getAttribute('data-testid') || '') : '';
-    if (tid === 'project-header' || tid === 'conversation-row-sidebar') return true;
-    if (el.hasAttribute && el.hasAttribute('data-project-card')) return true;
+    if (
+      tid === 'project-header' ||
+      tid === 'conversation-row-sidebar' ||
+      tid === 'subagent-node' ||
+      tid === 'input-cancel-button' ||
+      tid === 'send-button' ||
+      tid === 'subagent-tab-conversation' ||
+      tid === 'side-question-tab-conversation'
+    ) {
+      return true;
+    }
+    if (
+      el.hasAttribute &&
+      (el.hasAttribute('data-project-card') ||
+        el.hasAttribute('data-tab-id') ||
+        el.hasAttribute('data-active-tab-id') ||
+        el.hasAttribute('data-side-panel-strip'))
+    ) {
+      return true;
+    }
     const cls = typeof el.className === 'string' ? el.className : '';
     if (cls.includes('settings-modal-container') || cls.includes('agy-sidebar-row')) return true;
     return false;
@@ -793,7 +1030,19 @@
       testid === 'send-button' ||
       testid === 'status-loading-spinner' ||
       testid === 'project-header' ||
-      testid === 'conversation-row-sidebar'
+      testid === 'conversation-row-sidebar' ||
+      testid === 'subagent-node' ||
+      testid === 'subagent-tab-conversation' ||
+      testid === 'side-question-tab-conversation' ||
+      testid === 'side-question-tab-composer'
+    ) {
+      return true;
+    }
+    if (
+      node.hasAttribute &&
+      (node.hasAttribute('data-side-panel-composer') ||
+        node.hasAttribute('data-side-panel-strip') ||
+        node.hasAttribute('data-tab-id'))
     ) {
       return true;
     }
@@ -851,10 +1100,10 @@
   };
 
   const onResize = () => {
-    if (disposed || !wasStreaming || resizeRafId) return;
+    if (disposed || eqDockMap.size === 0 || resizeRafId) return;
     resizeRafId = requestAnimationFrame(() => {
       resizeRafId = 0;
-      if (!disposed) positionEqDock(true);
+      if (!disposed) positionAllEqDocks();
     });
   };
 
@@ -886,11 +1135,23 @@
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['aria-expanded', 'aria-busy', 'data-selected', 'data-state', 'data-visible', 'data-closed', 'hidden'],
+      attributeFilter: [
+        'aria-expanded',
+        'aria-busy',
+        'data-selected',
+        'data-active',
+        'data-active-tab-id',
+        'data-state',
+        'data-visible',
+        'data-closed',
+        'disabled',
+        'aria-disabled',
+        'hidden',
+      ],
     });
     htmlObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-ag-preset', 'data-ag-theme-mode', 'class'],
+      attributeFilter: ['data-ag-preset', 'data-ag-theme-mode', 'data-theme', 'class'],
     });
   }
   addManagedListener(window, 'storage', onStorage);
@@ -900,7 +1161,7 @@
     disposed = true;
     domObserver.disconnect();
     htmlObserver.disconnect();
-    disconnectComposerResizeObs();
+    clearEqDockPool();
     if (taAttrObserver) {
       taAttrObserver.disconnect();
       taAttrObserver = null;

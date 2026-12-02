@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 网易云音乐标准红主题补丁 — 船板补丁 (v6.0 ~ v6.1.7+) 事务性无损安装/卸载器 (v0.1.2)
+ * 网易云音乐标准红主题补丁 — 船板补丁 (v6.0 ~ v6.1.7+) 事务性无损安装/卸载器 (v0.1.3)
  *
  * 用法：
  *   node install-ncm-theme.mjs install    [--dir|--target-dir <user目录路径>]
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const VERSION = '0.1.2';
+const VERSION = '0.1.3';
 const MAX_BACKUPS = 5;
 const START_MARKER = '/* __AG_PLUGIN_NCM_THEME_START__ */';
 const END_MARKER = '/* __AG_PLUGIN_NCM_THEME_END__ */';
