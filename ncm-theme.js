@@ -1,10 +1,10 @@
 /* __AG_PLUGIN_NCM_THEME_START__ */
 /**
- * 网易云音乐标准红主题扩展脚本 (NetEase Cloud Music Red Theme · v4.1.0 云村律动融合版)
- * @ncm-version: 4.1.0
+ * 网易云音乐标准红主题扩展脚本 (NetEase Cloud Music Red Theme · v0.1.0 云村律动融合版)
+ * @ncm-version: 0.1.0
  * 兼容：船板 Antigravity 主题补丁 v6.0.x ~ v6.1.7+ (user/custom.js 沙箱)
  *
- * v4.1.0 实机审查全量修复：
+ * v0.1.0 实机审查全量修复：
  *   1. domObserver 无条件挂载于 document.documentElement，并补齐 DOMContentLoaded 回退（解决 body 未就绪冷启动失活）
  *   2. findProjectFolderIconWrap 直接识别 Antigravity 2.37.0 真实属性 [data-project-icon="folder"] / [data-testid="project-header-icon"]
  *   3. ensureNcmStyleActive 每次复核 #ncm-theme-isolated-style 位置，被移至 #ag-custom-fonts 后时自动回位其前

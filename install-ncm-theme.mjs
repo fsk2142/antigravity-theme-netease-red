@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * 网易云音乐标准红主题补丁 — 船板补丁 (v6.0 ~ v6.1.7+) 事务性无损安装/卸载器 (v4.1.0)
+ * 网易云音乐标准红主题补丁 — 船板补丁 (v6.0 ~ v6.1.7+) 事务性无损安装/卸载器 (v0.1.0)
  *
  * 用法：
  *   node install-ncm-theme.mjs install    [--dir|--target-dir <user目录路径>]
  *   node install-ncm-theme.mjs status     [--dir|--target-dir <user目录路径>]
  *   node install-ncm-theme.mjs uninstall  [--dir|--target-dir <user目录路径>]
  *
- * v4.1.0 加固：
+ * v0.1.0 加固：
  *   1. 严格原子写入：EPERM/EBUSY 重试耗尽后抛错触发事务回滚，绝不降级非原子覆写截断文件
  *   2. 备份自动轮转：.ncm-backup/ 自动保留最近 5 份快照，防止长期升级线性堆积
  *   3. 参数解析规范化：支持 --dir X status / --target-dir=X status 等任意参数顺序
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const VERSION = '4.1.0';
+const VERSION = '0.1.0';
 const MAX_BACKUPS = 5;
 const START_MARKER = '/* __AG_PLUGIN_NCM_THEME_START__ */';
 const END_MARKER = '/* __AG_PLUGIN_NCM_THEME_END__ */';
