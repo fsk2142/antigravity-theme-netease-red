@@ -1,0 +1,7 @@
+node_modules/
+*.tgz
+*.log
+.ncm-backup/
+.ncm-install-state.json
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1216 @@
+/* __AG_PLUGIN_NCM_THEME_START__ */
+/* ============================================================================
+ * 网易云音乐标准红主题补丁 (NetEase Cloud Music Red Theme · v4.1.0 云村律动融合版)
+ * @ncm-version: 4.1.0
+ * 兼容：船板 Antigravity 主题补丁 v6.0.x ~ v6.1.7+ (user/custom.css 无损改装层)
+ *       Antigravity 2.34.0+ / 2.35.x / 2.36.0+ / 2.37.0+
+ * ============================================================================ */
+
+/* ============================================================================
+ * 0. 融合进船板「主题模式」胶囊栏（第 8 格：云村红·浅色 / 第 9 格：云村红·暗色）
+ * ============================================================================ */
+[data-slot="toggle-group"][data-ag-theme-toggle-group="1"] > button[data-ncm-preset-btn="light"] {
+  order: 8;
+}
+
+[data-slot="toggle-group"][data-ag-theme-toggle-group="1"] > button[data-ncm-preset-btn="dark"] {
+  order: 9;
+}
+
+[data-slot="toggle-group"][data-ag-theme-toggle-group="1"] > button[data-ncm-preset-btn] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--muted-foreground, #737373);
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+[data-slot="toggle-group"][data-ag-theme-toggle-group="1"] > button[data-ncm-preset-btn]:hover {
+  color: #EC4141 !important;
+}
+
+/* 9 段式窄屏紧凑适配（严格限定云村红激活态与自研按钮，主题关闭时零触碰船板原生 7 格） */
+@media (max-width: 720px) {
+  html[data-ncm-theme]:not(#__ncm_s) [data-slot="toggle-group"][data-ag-theme-toggle-group="1"] > button[data-ncm-preset-btn] {
+    padding-inline: 5px !important;
+    min-width: 24px !important;
+  }
+}
+
+/* 当云村红激活时，视觉上取消船板原 7 格的高亮，仅点亮当前云村红槽位 */
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) [data-slot="toggle-group"][data-ag-theme-toggle-group="1"] > button:not([data-ncm-preset-btn]) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-ncm-theme="light"]:not(#__ncm_s):not(#__ncm_s2) [data-slot="toggle-group"][data-ag-theme-toggle-group="1"] > button[data-ncm-preset-btn="light"],
+html[data-ncm-theme="dark"]:not(#__ncm_s):not(#__ncm_s2) [data-slot="toggle-group"][data-ag-theme-toggle-group="1"] > button[data-ncm-preset-btn="dark"] {
+  background-color: var(--onyx-raised, var(--card, #FFFFFF)) !important;
+  color: #EC4141 !important;
+  box-shadow: 0 1px 3px rgba(236, 65, 65, 0.22), 0 0 0 1px rgba(236, 65, 65, 0.45) !important;
+}
+
+/* ============================================================================
+ * 1. 云村红 · 浅色版 (html[data-ncm-theme="light"])
+ * ============================================================================ */
+html[data-ncm-theme="light"]:not(#__ncm_s),
+html[data-ncm-theme="light"]:not(#__ncm_s) body {
+  color-scheme: light !important;
+
+  /* 清除草墨石砚 / 幽林深色等预设残留纹理，避免串底 */
+  --ag-meadow-stone-texture: none !important;
+
+  /* --- NCM 语义色板 (Light) --- */
+  --ncm-red: #EC4141;
+  --ncm-red-deep: #C20C0C;
+  --ncm-red-hover: #D73535;
+  --ncm-red-link: #D33A31;
+  --ncm-red-think: #D33A31;
+  --ncm-red-soft: #FDECEC;
+  --ncm-red-soft-alpha: rgba(236, 65, 65, 0.12);
+  --ncm-red-bubble: #FDF2F2;
+  --ncm-red-bubble-hi: #FCE1E1;
+
+  --bg-layer-0: #FFFFFF;
+  --bg-layer-1: #F9F9FA;
+  --bg-layer-2: #F5F5F7;
+  --bg-layer-3: #EFEFF2;
+  --bg-layer-4: #E7E7EC;
+
+  --ncm-sidebar-bg: #F6F6F7;
+  --ncm-sidebar-active: #FCEAEA;
+  --ncm-card-bg: #FAFAFB;
+  --ncm-popover-bg: #FFFFFF;
+
+  --ncm-border-1: #ECECEF;
+  --ncm-border-2: #E2E2E7;
+  --ncm-border-3: #D4D4DC;
+  --ncm-border-4: #C2C2CC;
+
+  --ncm-text-1: #262626;
+  --ncm-text-2: #434343;
+  --ncm-text-3: #595959;
+  --ncm-text-4: #737373;
+  --ncm-text-5: #8C8C8C;
+
+  --ncm-code-block-bg: #F7F7F9;
+  --ncm-code-banner-bg: #EFEFF3;
+  --ncm-code-inline-bg: #FDF0F0;
+  --ncm-scrollbar: #DFDFE5;
+
+  /* --- 输入框立体外框令牌（对齐 DSH v0.1.20） --- */
+  --ncm-composer-bg: #FAFAFB;
+  --ncm-composer-border: #DDDDE0;
+  --ncm-composer-bezel: #EFEFF2;
+  --ncm-composer-bezel-edge: rgba(0, 0, 0, 0.045);
+  --ncm-composer-highlight: #FFFFFF;
+
+  /* --- 字体栈 --- */
+  --ncm-font-ui: 'Segoe UI Variable Text', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ncm-font-mono: 'Cascadia Mono', 'JetBrains Mono', 'Sarasa Mono Slab SC', Consolas, 'Microsoft YaHei UI', monospace;
+
+  --font-sans: var(--ncm-font-ui) !important;
+  --default-font-family: var(--ncm-font-ui) !important;
+  --font-family: var(--ncm-font-ui) !important;
+  --sdk-font-family: var(--ncm-font-ui) !important;
+  --vscode-font-family: var(--ncm-font-ui) !important;
+  --font-mono: var(--ncm-font-mono) !important;
+  --default-mono-font-family: var(--ncm-font-mono) !important;
+  --editor-font-family: var(--ncm-font-mono) !important;
+  --sdk-font-family-mono: var(--ncm-font-mono) !important;
+
+  /* --- 映射 Antigravity & 船板核心变量 (Light) --- */
+  --background: var(--bg-layer-0) !important;
+  --body-background: var(--bg-layer-0) !important;
+  --content: var(--bg-layer-0) !important;
+  --foreground: var(--ncm-text-1) !important;
+
+  --shell: var(--ncm-sidebar-bg) !important;
+  --sidebar: var(--ncm-sidebar-bg) !important;
+  --vscode-sideBar-background: var(--ncm-sidebar-bg) !important;
+  --sidebar-secondary: var(--ncm-sidebar-active) !important;
+  --sidebar-muted: var(--bg-layer-3) !important;
+  --sidebar-border: var(--ncm-border-1) !important;
+
+  --card: var(--ncm-card-bg) !important;
+  --card-border: var(--ncm-border-2) !important;
+  --card-edge: var(--ncm-border-2) !important;
+  --border: var(--ncm-border-1) !important;
+  --sash-line: var(--ncm-border-2) !important;
+
+  --glass: var(--ncm-popover-bg) !important;
+  --glass-border: var(--ncm-border-2) !important;
+  --glass-highlight: transparent !important;
+
+  --secondary: var(--bg-layer-2) !important;
+  --secondary-foreground: var(--ncm-text-2) !important;
+  --muted: var(--bg-layer-1) !important;
+  --muted-foreground: var(--ncm-text-4) !important;
+  --placeholder: var(--ncm-text-5) !important;
+
+  --onyx-frame: var(--bg-layer-3) !important;
+  --onyx-well: var(--bg-layer-2) !important;
+  --onyx-raised: var(--ncm-card-bg) !important;
+  --onyx-selected: var(--ncm-sidebar-active) !important;
+  --onyx-key: var(--bg-layer-0) !important;
+
+  --primary: var(--ncm-red) !important;
+  --primary-foreground: #FFFFFF !important;
+  --cta: var(--ncm-red) !important;
+  --cta-foreground: #FFFFFF !important;
+  --link: var(--ncm-red-link) !important;
+  --color-link: var(--ncm-red-link) !important;
+  --success: #22A06B !important;
+  --color-success: #22A06B !important;
+  --warning: #F59E0B !important;
+  --color-warning: #F59E0B !important;
+  --error: var(--ncm-red) !important;
+  --color-error: var(--ncm-red) !important;
+
+  --bg-selection: rgba(236, 65, 65, 0.22) !important;
+  --bg-selection-overlay: rgba(236, 65, 65, 0.16) !important;
+  --editor-selection-background: rgba(236, 65, 65, 0.22) !important;
+  --editor-comment-selection-background: rgba(236, 65, 65, 0.16) !important;
+  --fg-cursor: var(--ncm-red) !important;
+  --nux-focus-ring: rgba(236, 65, 65, 0.22) !important;
+  --focus-ring-color: rgba(236, 65, 65, 0.22) !important;
+  --home-glow: rgba(236, 65, 65, 0.06) !important;
+
+  /* --- 2.36.0+ boxed 气泡代码面变量（兼容船板 v6.1.x @layer base 覆盖） --- */
+  --ag-bubble-inline-code-bg: var(--ncm-code-inline-bg) !important;
+  --ag-bubble-inline-code-border: 1px solid rgba(236, 65, 65, 0.22) !important;
+  --ag-bubble-code-surface-bg: var(--ncm-code-block-bg) !important;
+
+  /* --- 船板输入框 & 发送按钮 & 侧栏变量 (Light) --- */
+  --ag-composer-tray-bg: var(--bg-layer-2) !important;
+  --ag-composer-tray-divider: var(--ncm-border-1) !important;
+  --ag-composer-card-bg: var(--ncm-composer-bg) !important;
+  --ag-composer-card-border: var(--ncm-composer-border) !important;
+  --ag-composer-card-focus-border: rgba(236, 65, 65, 0.55) !important;
+  --ag-composer-card-shadow: 0 0 0 4px var(--ncm-composer-bezel), 0 0 0 5px var(--ncm-composer-bezel-edge), inset 0 1px 0 var(--ncm-composer-highlight), 0 3px 12px rgba(0, 0, 0, 0.04) !important;
+  --ag-composer-card-focus-shadow: 0 0 0 4px rgba(236, 65, 65, 0.12), 0 0 0 5px rgba(236, 65, 65, 0.24), inset 0 1px 0 var(--ncm-composer-highlight), 0 6px 20px rgba(236, 65, 65, 0.12) !important;
+  --ag-seal-chat-border: var(--ncm-composer-border) !important;
+  --ag-seal-chat-hover-border: rgba(236, 65, 65, 0.45) !important;
+  --ag-seal-chat-shadow: 0 0 0 4px var(--ncm-composer-bezel), 0 0 0 5px var(--ncm-composer-bezel-edge), 0 2px 10px -2px rgba(0, 0, 0, 0.05) !important;
+  --ag-seal-chat-focus-border: rgba(236, 65, 65, 0.60) !important;
+  --ag-seal-chat-focus-shadow: 0 0 0 4px rgba(236, 65, 65, 0.12), 0 0 0 5px rgba(236, 65, 65, 0.24), 0 6px 20px rgba(236, 65, 65, 0.12) !important;
+  --ag-composer-top-fg: var(--ncm-text-3) !important;
+  --ag-composer-top-hover-bg: var(--ncm-red-soft) !important;
+  --ag-composer-top-hover-fg: var(--ncm-red) !important;
+  --ag-composer-ctrl-fg: var(--ncm-text-2) !important;
+  --ag-send-btn-bg: var(--ncm-red) !important;
+  --ag-send-btn-hover-bg: var(--ncm-red-hover) !important;
+  --ag-send-btn-border: var(--ncm-red) !important;
+  --ag-send-btn-shadow: 0 1px 4px rgba(236, 65, 65, 0.30) !important;
+
+  --ag-sidebar-fg: var(--ncm-text-2) !important;
+  --ag-sidebar-row-fg: var(--ncm-text-2) !important;
+  --ag-sidebar-header-fg: var(--ncm-text-3) !important;
+  --ag-sidebar-header-title-fg: var(--ncm-text-1) !important;
+  --ag-sidebar-selected-fg: var(--ncm-red) !important;
+  --ag-sidebar-muted-fg: var(--ncm-text-4) !important;
+
+  --ag-ctx-bg: var(--ncm-popover-bg) !important;
+  --ag-ctx-border: rgba(236, 65, 65, 0.28) !important;
+  --ag-ctx-fg: var(--ncm-text-1) !important;
+  --ag-ctx-fg-hover: var(--ncm-red) !important;
+  --ag-ctx-hover-bg: var(--ncm-red-soft) !important;
+  --ag-ctx-sep: var(--ncm-border-1) !important;
+  --ag-ctx-shadow: 0 12px 32px rgba(0, 0, 0, 0.16) !important;
+
+  /* --- Token 统计面板变量 (Light) --- */
+  --ag-ta-bg: var(--bg-layer-0) !important;
+  --ag-ta-content: var(--bg-layer-0) !important;
+  --ag-ta-card: var(--ncm-card-bg) !important;
+  --ag-ta-sidebar: var(--ncm-sidebar-bg) !important;
+  --ag-ta-border: var(--ncm-border-1) !important;
+  --ag-ta-card-border: var(--ncm-border-2) !important;
+  --ag-ta-fg: var(--ncm-text-1) !important;
+  --ag-ta-muted: var(--ncm-text-4) !important;
+  --ag-ta-primary: var(--ncm-red) !important;
+  --ag-ta-primary-fg: #FFFFFF !important;
+  --ag-ta-success: #22A06B !important;
+  --ag-ta-warn: #F59E0B !important;
+  --ag-ta-err: var(--ncm-red) !important;
+  --ag-ta-hover: var(--ncm-red-soft-alpha) !important;
+  --ag-ta-tint: var(--ncm-red-soft) !important;
+
+  /* 贡献热力图 5 档云村红色阶 */
+  --ag-ta-hm-0: #EFEFF2 !important;
+  --ag-ta-hm-1: rgba(236, 65, 65, 0.22) !important;
+  --ag-ta-hm-2: rgba(236, 65, 65, 0.45) !important;
+  --ag-ta-hm-3: rgba(236, 65, 65, 0.72) !important;
+  --ag-ta-hm-4: #EC4141 !important;
+
+  /* Token 构成三色 */
+  --ag-ta-c1: #EC4141 !important;
+  --ag-ta-c2: #22A06B !important;
+  --ag-ta-c3: #F59E0B !important;
+  --ag-ta-c4: #D33A31 !important;
+  --ag-ta-c5: #8C8C8C !important;
+  --ag-ta-c6: #C2C2CC !important;
+}
+
+/* ============================================================================
+ * 2. 云村红 · 暗色版 (html[data-ncm-theme="dark"])
+ * ============================================================================ */
+html[data-ncm-theme="dark"]:not(#__ncm_s),
+html[data-ncm-theme="dark"]:not(#__ncm_s) body {
+  color-scheme: dark !important;
+
+  /* 清除草墨石砚 / 幽林深色等预设残留纹理，避免串底 */
+  --ag-meadow-stone-texture: none !important;
+
+  /* --- NCM 语义色板 (Dark) --- */
+  --ncm-red: #EC4141;
+  --ncm-red-deep: #EC4141;
+  --ncm-red-hover: #F25555;
+  --ncm-red-link: #FF6B6B;
+  --ncm-red-think: #FF6464;
+  --ncm-red-soft: rgba(236, 65, 65, 0.18);
+  --ncm-red-soft-alpha: rgba(236, 65, 65, 0.18);
+  --ncm-red-bubble: #2A2024;
+  --ncm-red-bubble-hi: #3B2328;
+
+  --bg-layer-0: #19191C;
+  --bg-layer-1: #1D1D21;
+  --bg-layer-2: #222227;
+  --bg-layer-3: #27272D;
+  --bg-layer-4: #2E2E36;
+
+  --ncm-sidebar-bg: #141417;
+  --ncm-sidebar-active: rgba(236, 65, 65, 0.18);
+  --ncm-card-bg: #232329;
+  --ncm-popover-bg: #24242A;
+
+  --ncm-border-1: #2D2D35;
+  --ncm-border-2: #363640;
+  --ncm-border-3: #444450;
+  --ncm-border-4: #525260;
+
+  --ncm-text-1: #EFEFF2;
+  --ncm-text-2: #C9C9D2;
+  --ncm-text-3: #9F9FAB;
+  --ncm-text-4: #858594;
+  --ncm-text-5: #6E6E7D;
+
+  --ncm-code-block-bg: #141417;
+  --ncm-code-banner-bg: #1E1E24;
+  --ncm-code-inline-bg: rgba(236, 65, 65, 0.16);
+  --ncm-scrollbar: #3A3A44;
+
+  /* --- 输入框立体外框令牌（对齐 DSH v0.1.20 暗色） --- */
+  --ncm-composer-bg: #1F1F26;
+  --ncm-composer-border: #343440;
+  --ncm-composer-bezel: #15151B;
+  --ncm-composer-bezel-edge: rgba(255, 255, 255, 0.065);
+  --ncm-composer-highlight: rgba(255, 255, 255, 0.04);
+
+  /* --- 字体栈 --- */
+  --ncm-font-ui: 'Segoe UI Variable Text', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ncm-font-mono: 'Cascadia Mono', 'JetBrains Mono', 'Sarasa Mono Slab SC', Consolas, 'Microsoft YaHei UI', monospace;
+
+  --font-sans: var(--ncm-font-ui) !important;
+  --default-font-family: var(--ncm-font-ui) !important;
+  --font-family: var(--ncm-font-ui) !important;
+  --sdk-font-family: var(--ncm-font-ui) !important;
+  --vscode-font-family: var(--ncm-font-ui) !important;
+  --font-mono: var(--ncm-font-mono) !important;
+  --default-mono-font-family: var(--ncm-font-mono) !important;
+  --editor-font-family: var(--ncm-font-mono) !important;
+  --sdk-font-family-mono: var(--ncm-font-mono) !important;
+
+  /* --- 映射 Antigravity & 船板核心变量 (Dark) --- */
+  --background: var(--bg-layer-0) !important;
+  --body-background: var(--bg-layer-0) !important;
+  --content: var(--bg-layer-0) !important;
+  --foreground: var(--ncm-text-1) !important;
+
+  --shell: var(--ncm-sidebar-bg) !important;
+  --sidebar: var(--ncm-sidebar-bg) !important;
+  --vscode-sideBar-background: var(--ncm-sidebar-bg) !important;
+  --sidebar-secondary: var(--ncm-sidebar-active) !important;
+  --sidebar-muted: var(--bg-layer-2) !important;
+  --sidebar-border: var(--ncm-border-1) !important;
+
+  --card: var(--ncm-card-bg) !important;
+  --card-border: var(--ncm-border-2) !important;
+  --card-edge: var(--ncm-border-2) !important;
+  --border: var(--ncm-border-1) !important;
+  --sash-line: var(--ncm-border-2) !important;
+
+  --glass: var(--ncm-popover-bg) !important;
+  --glass-border: var(--ncm-border-2) !important;
+  --glass-highlight: rgba(255, 255, 255, 0.04) !important;
+
+  --secondary: var(--bg-layer-2) !important;
+  --secondary-foreground: var(--ncm-text-2) !important;
+  --muted: var(--bg-layer-1) !important;
+  --muted-foreground: var(--ncm-text-4) !important;
+  --placeholder: var(--ncm-text-5) !important;
+
+  --onyx-frame: var(--ncm-sidebar-bg) !important;
+  --onyx-well: var(--bg-layer-1) !important;
+  --onyx-raised: var(--ncm-card-bg) !important;
+  --onyx-selected: var(--ncm-red-bubble-hi) !important;
+  --onyx-key: var(--bg-layer-4) !important;
+
+  --primary: var(--ncm-red) !important;
+  --primary-foreground: #FFFFFF !important;
+  --cta: var(--ncm-red) !important;
+  --cta-foreground: #FFFFFF !important;
+  --link: var(--ncm-red-link) !important;
+  --color-link: var(--ncm-red-link) !important;
+  --success: #22A06B !important;
+  --color-success: #22A06B !important;
+  --warning: #F59E0B !important;
+  --color-warning: #F59E0B !important;
+  --error: var(--ncm-red) !important;
+  --color-error: var(--ncm-red) !important;
+
+  --bg-selection: rgba(236, 65, 65, 0.22) !important;
+  --bg-selection-overlay: rgba(236, 65, 65, 0.20) !important;
+  --editor-selection-background: rgba(236, 65, 65, 0.28) !important;
+  --editor-comment-selection-background: rgba(236, 65, 65, 0.20) !important;
+  --fg-cursor: var(--ncm-red-link) !important;
+  --nux-focus-ring: rgba(236, 65, 65, 0.25) !important;
+  --focus-ring-color: rgba(236, 65, 65, 0.25) !important;
+  --home-glow: rgba(236, 65, 65, 0.10) !important;
+
+  /* --- 2.36.0+ boxed 气泡代码面变量 (Dark) --- */
+  --ag-bubble-inline-code-bg: var(--ncm-code-inline-bg) !important;
+  --ag-bubble-inline-code-border: 1px solid rgba(236, 65, 65, 0.30) !important;
+  --ag-bubble-code-surface-bg: var(--ncm-code-block-bg) !important;
+
+  /* --- 船板输入框 & 发送按钮 & 侧栏变量 (Dark) --- */
+  --ag-composer-tray-bg: var(--bg-layer-2) !important;
+  --ag-composer-tray-divider: var(--ncm-border-1) !important;
+  --ag-composer-card-bg: var(--ncm-composer-bg) !important;
+  --ag-composer-card-border: var(--ncm-composer-border) !important;
+  --ag-composer-card-focus-border: rgba(236, 65, 65, 0.65) !important;
+  --ag-composer-card-shadow: 0 0 0 4px var(--ncm-composer-bezel), 0 0 0 5px var(--ncm-composer-bezel-edge), inset 0 1px 0 var(--ncm-composer-highlight), 0 3px 12px rgba(0, 0, 0, 0.38) !important;
+  --ag-composer-card-focus-shadow: 0 0 0 4px rgba(236, 65, 65, 0.16), 0 0 0 5px rgba(236, 65, 65, 0.32), inset 0 1px 0 var(--ncm-composer-highlight), 0 6px 20px rgba(236, 65, 65, 0.16) !important;
+  --ag-seal-chat-border: var(--ncm-composer-border) !important;
+  --ag-seal-chat-hover-border: rgba(236, 65, 65, 0.55) !important;
+  --ag-seal-chat-shadow: 0 0 0 4px var(--ncm-composer-bezel), 0 0 0 5px var(--ncm-composer-bezel-edge), 0 2px 10px -2px rgba(0, 0, 0, 0.38) !important;
+  --ag-seal-chat-focus-border: rgba(236, 65, 65, 0.72) !important;
+  --ag-seal-chat-focus-shadow: 0 0 0 4px rgba(236, 65, 65, 0.16), 0 0 0 5px rgba(236, 65, 65, 0.32), 0 6px 20px rgba(236, 65, 65, 0.16) !important;
+  --ag-composer-top-fg: var(--ncm-text-3) !important;
+  --ag-composer-top-hover-bg: var(--ncm-red-soft) !important;
+  --ag-composer-top-hover-fg: var(--ncm-red-link) !important;
+  --ag-composer-ctrl-fg: var(--ncm-text-2) !important;
+  --ag-send-btn-bg: var(--ncm-red) !important;
+  --ag-send-btn-hover-bg: var(--ncm-red-hover) !important;
+  --ag-send-btn-border: var(--ncm-red) !important;
+  --ag-send-btn-shadow: 0 1px 6px rgba(236, 65, 65, 0.36) !important;
+
+  --ag-sidebar-fg: var(--ncm-text-2) !important;
+  --ag-sidebar-row-fg: var(--ncm-text-2) !important;
+  --ag-sidebar-header-fg: var(--ncm-text-3) !important;
+  --ag-sidebar-header-title-fg: var(--ncm-text-1) !important;
+  --ag-sidebar-selected-fg: var(--ncm-red) !important;
+  --ag-sidebar-muted-fg: var(--ncm-text-4) !important;
+
+  --ag-ctx-bg: var(--ncm-popover-bg) !important;
+  --ag-ctx-border: rgba(236, 65, 65, 0.28) !important;
+  --ag-ctx-fg: var(--ncm-text-1) !important;
+  --ag-ctx-fg-hover: var(--ncm-red-link) !important;
+  --ag-ctx-hover-bg: var(--ncm-red-soft) !important;
+  --ag-ctx-sep: var(--ncm-border-1) !important;
+  --ag-ctx-shadow: 0 12px 32px rgba(0, 0, 0, 0.42) !important;
+
+  /* --- Token 统计面板变量 (Dark) --- */
+  --ag-ta-bg: var(--bg-layer-0) !important;
+  --ag-ta-content: var(--bg-layer-0) !important;
+  --ag-ta-card: var(--ncm-card-bg) !important;
+  --ag-ta-sidebar: var(--ncm-sidebar-bg) !important;
+  --ag-ta-border: var(--ncm-border-1) !important;
+  --ag-ta-card-border: var(--ncm-border-2) !important;
+  --ag-ta-fg: var(--ncm-text-1) !important;
+  --ag-ta-muted: var(--ncm-text-4) !important;
+  --ag-ta-primary: var(--ncm-red) !important;
+  --ag-ta-primary-fg: #FFFFFF !important;
+  --ag-ta-success: #22A06B !important;
+  --ag-ta-warn: #F59E0B !important;
+  --ag-ta-err: var(--ncm-red) !important;
+  --ag-ta-hover: var(--ncm-red-soft) !important;
+  --ag-ta-tint: var(--ncm-red-soft) !important;
+
+  /* 贡献热力图 5 档云村红色阶 */
+  --ag-ta-hm-0: var(--bg-layer-3) !important;
+  --ag-ta-hm-1: rgba(236, 65, 65, 0.22) !important;
+  --ag-ta-hm-2: rgba(236, 65, 65, 0.45) !important;
+  --ag-ta-hm-3: rgba(236, 65, 65, 0.72) !important;
+  --ag-ta-hm-4: #EC4141 !important;
+
+  /* Token 构成三色 */
+  --ag-ta-c1: #EC4141 !important;
+  --ag-ta-c2: #22A06B !important;
+  --ag-ta-c3: #F59E0B !important;
+  --ag-ta-c4: #FF6B6B !important;
+  --ag-ta-c5: #858594 !important;
+  --ag-ta-c6: #525260 !important;
+}
+
+/* 兼容 Antigravity 2.36.0+ boxed 气泡（Tailwind v4 @layer utilities !important），在 native 原版配色下同样生效 */
+@layer base {
+  html[data-ncm-theme]:not(#__ncm_s) [data-testid="agent-message-bubble"] :is([data-markdown-root], .select-text, .prose, .markdown) :not(pre) > code {
+    background-color: var(--ag-bubble-inline-code-bg) !important;
+    border: var(--ag-bubble-inline-code-border) !important;
+  }
+  html[data-ncm-theme]:not(#__ncm_s) [data-testid="agent-message-bubble"] .md-code-surface {
+    background-color: var(--ag-bubble-code-surface-bg) !important;
+  }
+}
+
+/* ============================================================================
+ * 3. 字体栈精准应用（仅在激活云村红主题时生效，显式豁免图标字体）
+ * ============================================================================ */
+html[data-ncm-theme]:not(#__ncm_s) :is(
+  body,
+  [data-markdown-root],
+  [data-testid="user-message-content"],
+  .agy-user-bubble,
+  .prose,
+  .markdown,
+  #ag-token-analytics-panel
+),
+html[data-ncm-theme]:not(#__ncm_s) :is(
+  [data-markdown-root],
+  [data-testid="user-message-content"],
+  .agy-user-bubble,
+  .prose,
+  .markdown
+) :is(p, li, blockquote, h1, h2, h3, h4, h5, h6, td, th):not(.codicon):not(.google-symbols) {
+  font-family: var(--ncm-font-ui) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is(
+  code,
+  pre,
+  kbd,
+  samp,
+  .font-mono,
+  code[class*="language-"],
+  pre[class*="language-"]
+):not(.codicon):not(.google-symbols) {
+  font-family: var(--ncm-font-mono) !important;
+}
+
+/* ============================================================================
+ * 4. 顶部 2px 渐变彩条（流式生成时触发流光波浪，零伪元素占用）
+ * ============================================================================ */
+@keyframes ncm-bar-wave {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.ncm-top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 9990;
+  pointer-events: none;
+  background: linear-gradient(90deg, #C20C0C 0%, #EC4141 55%, #FF5A5A 100%);
+  box-shadow: 0 1px 6px rgba(236, 65, 65, 0.32);
+}
+
+html[data-ncm-theme][data-ncm-streaming="1"]:not(#__ncm_s) .ncm-top-bar {
+  background: linear-gradient(90deg, #C20C0C 0%, #EC4141 35%, #FFD1D1 50%, #EC4141 65%, #C20C0C 100%);
+  background-size: 200% 100%;
+  animation: ncm-bar-wave 1.8s linear infinite;
+}
+
+html:not([data-ncm-theme]) .ncm-top-bar,
+html:not([data-ncm-theme]) .ncm-eq-dock,
+html:not([data-ncm-theme]) .ncm-mini-eq,
+html:not([data-ncm-theme]) .ncm-vinyl,
+html:not([data-ncm-theme]) .ncm-eq,
+html:not([data-ncm-theme]) .ncm-headphones,
+html:not([data-ncm-theme]) .ncm-playhead-dot {
+  display: none !important;
+}
+
+/* ============================================================================
+ * 5. 侧栏激活态竖条、运行中会话「正在播放」呼吸红条 + 迷你三柱均衡器、工作区黑胶/唱片袋
+ * ============================================================================ */
+@keyframes ncm-playing-pulse {
+  0%, 100% { box-shadow: inset 3px 0 0 rgba(236, 65, 65, 0.42); }
+  50% { box-shadow: inset 3px 0 0 #EC4141; }
+}
+
+@keyframes ncm-mini-bounce {
+  0%, 100% { transform: scaleY(0.28); opacity: 0.65; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is(
+  .agy-sidebar-row[data-selected="true"],
+  [data-testid="conversation-row-sidebar"][data-selected="true"],
+  .bg-sidebar [data-active="true"],
+  .bg-sidebar [aria-selected="true"]
+) {
+  background-color: var(--ncm-sidebar-active) !important;
+  --row-bg: var(--ncm-sidebar-active) !important;
+  color: #EC4141 !important;
+  font-weight: 600 !important;
+  box-shadow: inset 3px 0 0 #EC4141 !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is(
+  .agy-sidebar-row[data-selected="true"],
+  [data-testid="conversation-row-sidebar"][data-selected="true"]
+) :is(span, svg) {
+  color: #EC4141 !important;
+}
+
+/* 侧栏运行中会话「正在播放」呼吸红条与迷你三柱音阶 */
+html[data-ncm-theme]:not(#__ncm_s) [data-ncm-now-playing="1"] {
+  position: relative;
+  animation: ncm-playing-pulse 1.6s ease-in-out infinite;
+}
+
+.ncm-mini-eq {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.14s ease;
+}
+
+/* 悬停会话行时平滑隐藏迷你音阶，避免与原生 ⋮ 操作按钮重叠 */
+html[data-ncm-theme]:not(#__ncm_s) [data-ncm-now-playing="1"]:hover .ncm-mini-eq {
+  opacity: 0;
+}
+
+.ncm-mini-eq span {
+  width: 2px;
+  height: 100%;
+  border-radius: 99px;
+  background: #EC4141;
+  transform-origin: bottom center;
+  animation: ncm-mini-bounce 0.78s ease-in-out infinite;
+}
+
+.ncm-mini-eq span:nth-child(2) { animation-delay: 0.18s; }
+.ncm-mini-eq span:nth-child(3) { animation-delay: 0.36s; }
+
+/* 侧栏工作区/项目「完整黑胶（展开）/ 牛皮纸唱片袋（折叠）」双态图标（兼容包装容器与直挂 svg 两种 DOM 形态） */
+html[data-ncm-theme]:not(#__ncm_s) [data-ncm-ws-icon="open"],
+html[data-ncm-theme]:not(#__ncm_s) [data-ncm-ws-icon="closed"] {
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 16px 16px !important;
+  transition: background-image 0.15s ease;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) [data-ncm-ws-icon="open"] {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210.5%22%20fill%3D%22%231D1D22%22%20stroke%3D%22%23EC4141%22%20stroke-width%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%227.4%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.24)%22%20stroke-width%3D%220.9%22%20stroke-dasharray%3D%225%203.5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224.5%22%20fill%3D%22%23EC4141%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.5%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E") !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) [data-ncm-ws-icon="closed"] {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22c%22%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%2220%22%20height%3D%229.5%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cg%20clip-path%3D%22url(%23c)%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210.5%22%20r%3D%228.2%22%20fill%3D%22%231B1B21%22%20stroke%3D%22%23EC4141%22%20stroke-width%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210.5%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.22)%22%20stroke-width%3D%220.6%22%20stroke-dasharray%3D%223%202%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210.5%22%20r%3D%223%22%20fill%3D%22%23EC4141%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210.5%22%20r%3D%221%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M3.6%2010.2%20L9.4%2010.2%20C10%2011.6%2014%2011.6%2014.6%2010.2%20L20.4%2010.2%20L19.8%2021.8%20C19.7%2022.5%2019.2%2023%2018.5%2023%20L5.5%2023%20C4.8%2023%204.3%2022.5%204.2%2021.8%20Z%22%20fill%3D%22%23D4A673%22%20stroke%3D%22%239A6B3C%22%20stroke-width%3D%220.9%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M5%2013.5%20L10%2015.8%20L7.2%2021%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C244%2C226%2C0.4)%22%20stroke-width%3D%220.7%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M19%2013%20L14.5%2017%20L17.8%2021.5%22%20fill%3D%22none%22%20stroke%3D%22rgba(120%2C78%2C38%2C0.35)%22%20stroke-width%3D%220.7%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%227.8%22%20y%3D%2214.5%22%20width%3D%228.4%22%20height%3D%224.8%22%20rx%3D%221%22%20fill%3D%22%23EC4141%22%2F%3E%3Crect%20x%3D%229.3%22%20y%3D%2216%22%20width%3D%225.4%22%20height%3D%220.9%22%20rx%3D%220.45%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2210.2%22%20y%3D%2217.6%22%20width%3D%223.6%22%20height%3D%220.7%22%20rx%3D%220.35%22%20fill%3D%22rgba(255%2C255%2C255%2C0.75)%22%2F%3E%3C%2Fsvg%3E") !important;
+}
+
+/* 隐藏原生图标：Antigravity 2.37.0 的包装容器是 <span data-testid="project-header-icon"><span><svg/></span></span>，
+   原生 svg 并非容器的直接子节点，故需连直接子 span 一并隐藏；只隐藏子节点，容器自身背景图不受影响 */
+html[data-ncm-theme]:not(#__ncm_s) [data-ncm-ws-icon="open"] > svg,
+html[data-ncm-theme]:not(#__ncm_s) [data-ncm-ws-icon="closed"] > svg,
+html[data-ncm-theme]:not(#__ncm_s) [data-ncm-ws-icon="open"] > span,
+html[data-ncm-theme]:not(#__ncm_s) [data-ncm-ws-icon="closed"] > span,
+html[data-ncm-theme]:not(#__ncm_s) svg[data-ncm-ws-icon="open"] > *,
+html[data-ncm-theme]:not(#__ncm_s) svg[data-ncm-ws-icon="closed"] > * {
+  opacity: 0 !important;
+}
+
+/* ============================================================================
+ * 6. 输入框立体外框 + 悬浮输入框兼容 + 播放器 ▶/❚❚ 键 + 42 柱流式频谱律动条
+ * ============================================================================ */
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) :is(
+  #antigravity\.agentSidePanelInputBox,
+  [id="antigravity.agentSidePanelInputBox"],
+  .surface-composer,
+  .surface-composer.bg-card-border
+):focus-within {
+  border-color: var(--ag-seal-chat-focus-border, rgba(236, 65, 65, 0.60)) !important;
+  box-shadow: var(--ag-seal-chat-focus-shadow) !important;
+}
+
+/* 兼容船板 v6.1.5 副栏最大化悬浮输入框：保持悬浮高程投影与聚焦红晕 */
+html[data-ncm-theme="light"]:not(#__ncm_s):not(#__ncm_s2) :is(.agy-floating-composer-pill.surface-composer, .agy-floating-composer-expanded .surface-composer) {
+  box-shadow:
+    0 0 0 3px var(--ncm-composer-bezel),
+    0 12px 30px -8px rgba(15, 20, 18, 0.16),
+    0 4px 10px -2px rgba(15, 20, 18, 0.07) !important;
+}
+
+html[data-ncm-theme="light"]:not(#__ncm_s):not(#__ncm_s2) :is(.agy-floating-composer-pill.surface-composer, .agy-floating-composer-expanded .surface-composer):focus-within {
+  box-shadow:
+    0 0 0 3px rgba(236, 65, 65, 0.14),
+    0 0 0 4px rgba(236, 65, 65, 0.28),
+    0 14px 34px -8px rgba(236, 65, 65, 0.18),
+    0 4px 12px -2px rgba(15, 20, 18, 0.08) !important;
+}
+
+html[data-ncm-theme="dark"]:not(#__ncm_s):not(#__ncm_s2) :is(.agy-floating-composer-pill.surface-composer, .agy-floating-composer-expanded .surface-composer) {
+  box-shadow:
+    0 0 0 3px var(--ncm-composer-bezel),
+    0 16px 40px -10px rgba(0, 0, 0, 0.56),
+    0 4px 14px -2px rgba(0, 0, 0, 0.36) !important;
+}
+
+html[data-ncm-theme="dark"]:not(#__ncm_s):not(#__ncm_s2) :is(.agy-floating-composer-pill.surface-composer, .agy-floating-composer-expanded .surface-composer):focus-within {
+  box-shadow:
+    0 0 0 3px rgba(236, 65, 65, 0.18),
+    0 0 0 4px rgba(236, 65, 65, 0.34),
+    0 18px 44px -10px rgba(0, 0, 0, 0.62),
+    0 4px 14px -2px rgba(236, 65, 65, 0.18) !important;
+}
+
+/* 播放器「播放 ▶ / 暂停 ❚❚」发送与停止按钮（双 ID 锚点稳压船板规则，含禁用态淡化，零改动 React SVG 子树） */
+@keyframes ncm-settle-ring {
+  0% { box-shadow: 0 0 0 0 rgba(236, 65, 65, 0.45); transform: scale(1.07); }
+  100% { box-shadow: 0 0 0 11px rgba(236, 65, 65, 0); transform: scale(1); }
+}
+
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) :is(button[data-testid="send-button"], .agy-send-button) {
+  background-color: var(--ncm-red) !important;
+  border-color: var(--ncm-red) !important;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpolygon%20points%3D%228%2C5.5%2019.5%2C12%208%2C18.5%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%221.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 15px 15px !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) :is(button[data-testid="send-button"], .agy-send-button):is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.48 !important;
+  cursor: not-allowed !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) :is(button[data-testid="send-button"], .agy-send-button):not(:disabled):not([aria-disabled="true"]):hover {
+  background-color: var(--ncm-red-hover) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) button[data-testid="input-cancel-button"] {
+  background-color: var(--ncm-red) !important;
+  border: 1px solid var(--ncm-red) !important;
+  color: #FFFFFF !important;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%226.5%22%20y%3D%226%22%20width%3D%223.8%22%20height%3D%2212%22%20rx%3D%221.2%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2213.7%22%20y%3D%226%22%20width%3D%223.8%22%20height%3D%2212%22%20rx%3D%221.2%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 15px 15px !important;
+  box-shadow: 0 1px 6px rgba(236, 65, 65, 0.34) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) button[data-testid="input-cancel-button"]:hover {
+  background-color: var(--ncm-red-hover) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) :is(
+  button[data-testid="send-button"],
+  .agy-send-button,
+  button[data-testid="input-cancel-button"]
+) svg {
+  opacity: 0 !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) .ncm-settle-pulse {
+  animation: ncm-settle-ring 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 42 柱居中发散流式音频频谱律动条（严格与主输入框等宽，仅流式时显示） */
+@keyframes ncm-spectrum-bar {
+  0%, 100% { transform: scaleY(0.18); opacity: 0.55; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+.ncm-eq-dock {
+  position: fixed;
+  z-index: 45;
+  height: 26px;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3.5px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+  transition: top 0.16s ease, opacity 0.16s ease;
+}
+
+html[data-ncm-theme][data-ncm-streaming="1"]:not(#__ncm_s) .ncm-eq-dock {
+  display: flex;
+}
+
+.ncm-eq-col {
+  flex: 0 0 5px;
+  width: 5px;
+  height: var(--ncm-eq-h, 100%);
+  border-radius: 999px 999px 2px 2px;
+  background: linear-gradient(180deg, #FF7878 0%, #EC4141 62%, #C20C0C 100%);
+  transform-origin: bottom center;
+  transform: scaleY(0.22);
+}
+
+html[data-ncm-theme][data-ncm-streaming="1"]:not(#__ncm_s) .ncm-eq-col {
+  will-change: transform;
+  animation: ncm-spectrum-bar var(--ncm-eq-dur, 0.9s) ease-in-out var(--ncm-eq-del, 0s) infinite;
+}
+
+/* ============================================================================
+ * 7. 用户消息气泡、文件胶囊、乐评风引用块、代码块音轨红线、思考过程红线与微交互
+ * ============================================================================ */
+html[data-ncm-theme]:not(#__ncm_s) .agy-user-bubble {
+  background-color: var(--ncm-red-bubble) !important;
+  border-color: var(--ncm-red-bubble-hi) !important;
+  color: var(--ncm-text-1) !important;
+}
+
+/* 覆盖草墨石砚/幽林深色/莫兰迪等预设的绿/蓝文件胶囊，统一为云村红柔底 */
+html[data-ncm-theme]:not(#__ncm_s) :is(a.inline-pill[href^="file:"], a.inline-pill[href^="vscode-"], .inline-pill[data-uri^="file:"]) {
+  background-color: var(--ncm-code-inline-bg) !important;
+  border-color: rgba(236, 65, 65, 0.28) !important;
+  color: var(--ncm-red-link) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is(a.inline-pill[href^="file:"], a.inline-pill[href^="vscode-"], .inline-pill[data-uri^="file:"]):hover {
+  background-color: var(--ncm-red-soft) !important;
+  border-color: rgba(236, 65, 65, 0.48) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is([data-markdown-root], [data-testid="user-message-content"], .prose, .markdown) {
+  color: var(--ncm-text-1) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is([data-markdown-root], .prose, .markdown) :is(h1, h2, h3, h4, h5, h6, strong, b) {
+  color: var(--ncm-text-1) !important;
+}
+
+/* 乐评风双音符水印 Markdown 引用块 */
+html[data-ncm-theme]:not(#__ncm_s) :is([data-markdown-root], .prose, .markdown) blockquote {
+  border-left: 3px solid #EC4141 !important;
+  background-color: rgba(236, 65, 65, 0.045) !important;
+  color: var(--ncm-text-2) !important;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M9%2018V5l12-2v13%22%20fill%3D%22none%22%20stroke%3D%22rgba(236%2C65%2C65%2C0.22)%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2218%22%20r%3D%222.8%22%20fill%3D%22rgba(236%2C65%2C65%2C0.22)%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2216%22%20r%3D%222.8%22%20fill%3D%22rgba(236%2C65%2C65%2C0.22)%22%2F%3E%3C%2Fsvg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: calc(100% - 10px) 8px !important;
+  background-size: 18px 18px !important;
+  border-radius: 0 8px 8px 0 !important;
+  padding: 8px 34px 8px 12px !important;
+}
+
+/* 代码块与音轨标题栏唱片灯 */
+html[data-ncm-theme]:not(#__ncm_s) :is([data-markdown-root], .prose, .markdown) pre {
+  background-color: var(--ncm-code-block-bg) !important;
+  border: 1px solid var(--ncm-border-1) !important;
+  border-radius: 10px !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) [data-ncm-track-hdr="1"] {
+  border-top: 2px solid rgba(236, 65, 65, 0.42) !important;
+  background-color: var(--ncm-code-banner-bg) !important;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%3E%3Ccircle%20cx%3D%226%22%20cy%3D%226%22%20r%3D%224.5%22%20fill%3D%22%231D1D22%22%20stroke%3D%22%23EC4141%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%226%22%20r%3D%221.7%22%20fill%3D%22%23EC4141%22%2F%3E%3C%2Fsvg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: 10px center !important;
+  background-size: 11px 11px !important;
+  padding-left: 26px !important;
+}
+
+/* 思考过程折叠标题编曲红线 */
+html[data-ncm-theme]:not(#__ncm_s) :is([data-testid="worked-for-collapsible"], [data-ncm-thinking-hdr="1"]) {
+  border-left: 2px solid rgba(236, 65, 65, 0.52) !important;
+  padding-left: 8px !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is([data-markdown-root], .prose, .markdown) a:not(.inline-pill) {
+  color: var(--ncm-red-link) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is([data-markdown-root], .prose, .markdown) :not(pre) > code {
+  background-color: var(--ncm-code-inline-bg) !important;
+  color: var(--ncm-red-link) !important;
+  border-radius: 4px !important;
+  padding: 1px 5px !important;
+}
+
+/* 新建对话按钮光晕、模型选择器红韵悬停与点赞红心弹跳 */
+@keyframes ncm-heart-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.24); }
+  100% { transform: scale(1); }
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is(
+  button[data-testid="app-icon-new-conversation-button"],
+  button[aria-label*="新建" i],
+  button[aria-label*="new conversation" i],
+  button[aria-label*="new chat" i]
+) {
+  transition: box-shadow 0.16s ease, transform 0.12s ease, color 0.15s ease;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is(
+  button[data-testid="app-icon-new-conversation-button"],
+  button[aria-label*="新建" i],
+  button[aria-label*="new conversation" i],
+  button[aria-label*="new chat" i]
+):hover {
+  box-shadow: 0 0 0 2px rgba(236, 65, 65, 0.22);
+  color: #EC4141 !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is(
+  button[data-testid="app-icon-new-conversation-button"],
+  button[aria-label*="新建" i],
+  button[aria-label*="new conversation" i],
+  button[aria-label*="new chat" i]
+):active {
+  transform: scale(0.95);
+}
+
+html[data-ncm-theme]:not(#__ncm_s) button[data-testid="model-selector-trigger"]:hover,
+html[data-ncm-theme]:not(#__ncm_s) button[data-testid="model-selector-trigger"][aria-expanded="true"] {
+  border-color: rgba(236, 65, 65, 0.45) !important;
+  background-color: rgba(236, 65, 65, 0.08) !important;
+  color: var(--ncm-red) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is(
+  button[aria-label*="赞" i],
+  button[aria-label*="like" i],
+  button[aria-label*="thumbs up" i]
+):is(:hover, [aria-pressed="true"]) {
+  color: #EC4141 !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is(
+  button[aria-label*="赞" i],
+  button[aria-label*="like" i],
+  button[aria-label*="thumbs up" i]
+):active {
+  animation: ncm-heart-pop 0.28s ease;
+}
+
+/* ============================================================================
+ * 8. 文本选中、滚动条与数字等宽排版 (tabular-nums)
+ * ============================================================================ */
+html[data-ncm-theme]:not(#__ncm_s) ::selection {
+  background: rgba(236, 65, 65, 0.22) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) ::-webkit-scrollbar-thumb {
+  background-color: var(--ncm-scrollbar);
+  border-radius: 999px;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) ::-webkit-scrollbar-thumb:hover {
+  background-color: #EC4141 !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-table-wrap::-webkit-scrollbar-thumb,
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-hm-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--ncm-scrollbar) !important;
+  border-radius: 999px !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-table-wrap::-webkit-scrollbar-thumb:hover,
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-hm-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #EC4141 !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) :is(
+  .ag-live-metrics-pill,
+  .ag-live-metrics-text,
+  #ag-live-metrics-tooltip .ag-tt-val,
+  #ag-token-analytics-panel .ag-ta-kpi-val,
+  #ag-token-analytics-panel .ag-ta-cost-pill-val,
+  #ag-token-analytics-panel .ag-ta-cost-cell,
+  #ag-token-analytics-panel .ag-ta-num,
+  #ag-token-analytics-panel .ag-ta-num-cell,
+  #ag-token-analytics-panel .ag-ta-num-strong,
+  #ag-token-analytics-panel .ag-ta-num-muted,
+  #ag-token-analytics-panel .ag-ta-row-nums,
+  #ag-token-analytics-panel .ag-ta-bar-val
+) {
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* ============================================================================
+ * 9. 字号阶梯、圆角体系、弹卡入场与 Token 统计（含 v6.1.4+ 估价胶囊）精调
+ * ============================================================================ */
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-h1 {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-kpi-val {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  color: var(--ncm-text-1) !important;
+}
+
+/* 兼容船板 v6.1.4+ 官方 API 参考估价竖长双行胶囊（零悬停形变特效） */
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-cost-pill {
+  background-color: var(--ncm-red-soft) !important;
+  border-color: rgba(236, 65, 65, 0.28) !important;
+  color: var(--ncm-red-link) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-card-h2 {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-card {
+  border-radius: 11px !important;
+  border-color: var(--ncm-border-2) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-filters-bar {
+  border-radius: 10px !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-seg {
+  border-radius: 9px !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-seg-btn {
+  border-radius: 7px !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel :is(.ag-ta-refresh, .ag-ta-exp-btn, .ag-ta-select, .ag-ta-input) {
+  border-radius: 8px !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel :is(.ag-ta-refresh, .ag-ta-exp-btn, .ag-ta-select, .ag-ta-input):hover {
+  border-color: var(--ncm-border-4) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel :is(.ag-ta-chip, .ag-ta-filter-pill, .ag-ta-badge, .ag-ta-pool-badge) {
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-hm-cell {
+  border-radius: 3px !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-hm-cell.selected {
+  outline: 1.5px solid var(--ncm-red-deep) !important;
+  outline-offset: 1px !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-seg-in {
+  background-color: #EC4141 !important;
+}
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-seg-cache {
+  background-color: #22A06B !important;
+  opacity: 0.9 !important;
+}
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-seg-out {
+  background-color: #F59E0B !important;
+}
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-seg-think {
+  background-color: var(--ncm-red-think) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) .ag-live-metrics-pill:not(#__ag_s) {
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+  color: var(--ncm-text-2) !important;
+  gap: 4px;
+}
+
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) .ag-live-metrics-pill:not(#__ag_s):hover {
+  background-color: var(--ncm-red-soft) !important;
+  color: var(--ncm-red) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) .ag-live-metrics-pill:not(#__ag_s) .ag-ctx-ring:not(.ag-ctx-warn):not(.ag-ctx-crit) .ag-ctx-ring-fill {
+  stroke: #EC4141 !important;
+}
+html[data-ncm-theme]:not(#__ncm_s) .ag-live-metrics-pill:not(#__ag_s) .ag-ctx-ring.ag-ctx-warn .ag-ctx-ring-fill {
+  stroke: #F59E0B !important;
+}
+
+@keyframes ncm-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 悬浮指标详情卡（含跨极性文字色锁定，防浅/暗宿主页跨极性切云村红时文字失对比） */
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) #ag-live-metrics-tooltip[data-visible="1"] {
+  border-radius: 12px !important;
+  font-size: 12px !important;
+  background-color: var(--ncm-popover-bg) !important;
+  color: var(--ncm-text-1) !important;
+  border: 1px solid rgba(236, 65, 65, 0.28) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22) !important;
+  animation: ncm-pop-in 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) #ag-live-metrics-tooltip :is(.ag-tt-hdr, .ag-tt-val, .ag-tt-bar-lbl) {
+  color: var(--ncm-text-1) !important;
+  border-bottom-color: var(--ncm-border-1) !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) #ag-live-metrics-tooltip :is(.ag-tt-hdr-meta, .ag-tt-lbl) {
+  color: var(--ncm-text-4) !important;
+}
+
+/* ============================================================================
+ * 10. 音乐主题装饰元素与微动效 (.ncm-*)
+ * ============================================================================ */
+@keyframes ncm-vinyl-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.ncm-vinyl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  vertical-align: middle;
+  animation: ncm-vinyl-spin 8s linear infinite;
+}
+
+.ncm-vinyl--sm {
+  width: 14px;
+  height: 14px;
+  margin-right: 2px;
+}
+
+.ncm-vinyl:hover,
+.ag-live-metrics-pill:hover .ncm-vinyl,
+.ag-ta-title-row:hover .ncm-vinyl {
+  animation-duration: 2.8s;
+}
+
+html[data-ncm-theme][data-ncm-streaming="1"]:not(#__ncm_s) .ncm-vinyl {
+  animation-duration: 2.4s;
+}
+
+@keyframes ncm-eq-bounce {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.ncm-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  padding: 0 2px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.ncm-eq-bar {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 999px;
+  background-color: #EC4141;
+  transform-origin: bottom center;
+  animation: ncm-eq-bounce 1.1s ease-in-out infinite;
+}
+
+.ncm-eq-bar:nth-child(1) { animation-delay: 0s; }
+.ncm-eq-bar:nth-child(2) { animation-delay: 0.2s; }
+.ncm-eq-bar:nth-child(3) { animation-delay: 0.42s; }
+
+.ncm-headphones {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-track {
+  overflow: visible !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-track-inner {
+  position: relative;
+  border-radius: inherit;
+  overflow: visible !important;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-track-inner > :not(.ncm-playhead-dot):first-child {
+  border-top-left-radius: inherit;
+  border-bottom-left-radius: inherit;
+}
+
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-track-inner > :not(.ncm-playhead-dot):nth-last-child(2),
+html[data-ncm-theme]:not(#__ncm_s) #ag-token-analytics-panel .ag-ta-track-inner > :not(.ncm-playhead-dot):last-child {
+  border-top-right-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+
+.ncm-playhead-dot {
+  position: absolute;
+  right: -4.5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid #EC4141;
+  box-shadow: 0 0 6px rgba(236, 65, 65, 0.55);
+  pointer-events: none;
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+/* ============================================================================
+ * 11. 后台隐藏窗口休眠（对齐船板 v6.1.2 perfShield）& 无障碍动效降级
+ * ============================================================================ */
+html[data-ag-window-hidden="1"] .ncm-top-bar,
+html[data-ag-window-hidden="1"] .ncm-vinyl,
+html[data-ag-window-hidden="1"] .ncm-eq-bar,
+html[data-ag-window-hidden="1"] .ncm-eq-col,
+html[data-ag-window-hidden="1"] .ncm-mini-eq span,
+html[data-ag-window-hidden="1"] [data-ncm-now-playing="1"] {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ncm-top-bar,
+  .ncm-vinyl,
+  .ncm-eq-bar,
+  .ncm-eq-col,
+  .ncm-mini-eq span,
+  .ncm-settle-pulse,
+  [data-ncm-now-playing="1"],
+  #ag-live-metrics-tooltip[data-visible="1"] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* __AG_PLUGIN_NCM_THEME_END__ */
