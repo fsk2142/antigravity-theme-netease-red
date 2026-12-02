@@ -1,7 +1,7 @@
 /* __AG_PLUGIN_NCM_THEME_START__ */
 /* ============================================================================
- * 网易云音乐标准红主题补丁 (NetEase Cloud Music Red Theme · v0.1.0 云村律动融合版)
- * @ncm-version: 0.1.0
+ * 网易云音乐标准红主题补丁 (NetEase Cloud Music Red Theme · v0.1.2 云村律动融合版)
+ * @ncm-version: 0.1.2
  * 兼容：船板 Antigravity 主题补丁 v6.0.x ~ v6.1.7+ (user/custom.css 无损改装层)
  *       Antigravity 2.34.0+ / 2.35.x / 2.36.0+ / 2.37.0+
  * ============================================================================ */
@@ -588,6 +588,15 @@ html[data-ncm-theme]:not(#__ncm_s) [data-ncm-now-playing="1"] {
   transition: opacity 0.14s ease;
 }
 
+/* 用云村迷你三柱均衡器无损替代原生加载动画，避免右侧图标重叠（仅隐藏视觉，零破坏 React 节点） */
+html[data-ncm-theme]:not(#__ncm_s) [data-ncm-now-playing="1"] :is(
+  [data-testid="status-loading-spinner"],
+  [role="progressbar"],
+  .animate-spin
+) {
+  opacity: 0 !important;
+}
+
 /* 悬停会话行时平滑隐藏迷你音阶，避免与原生 ⋮ 操作按钮重叠 */
 html[data-ncm-theme]:not(#__ncm_s) [data-ncm-now-playing="1"]:hover .ncm-mini-eq {
   opacity: 0;
@@ -622,8 +631,6 @@ html[data-ncm-theme]:not(#__ncm_s) [data-ncm-ws-icon="closed"] {
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22c%22%3E%3Crect%20x%3D%222%22%20y%3D%221%22%20width%3D%2220%22%20height%3D%229.5%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cg%20clip-path%3D%22url(%23c)%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210.5%22%20r%3D%228.2%22%20fill%3D%22%231B1B21%22%20stroke%3D%22%23EC4141%22%20stroke-width%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210.5%22%20r%3D%225.5%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.22)%22%20stroke-width%3D%220.6%22%20stroke-dasharray%3D%223%202%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210.5%22%20r%3D%223%22%20fill%3D%22%23EC4141%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210.5%22%20r%3D%221%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M3.6%2010.2%20L9.4%2010.2%20C10%2011.6%2014%2011.6%2014.6%2010.2%20L20.4%2010.2%20L19.8%2021.8%20C19.7%2022.5%2019.2%2023%2018.5%2023%20L5.5%2023%20C4.8%2023%204.3%2022.5%204.2%2021.8%20Z%22%20fill%3D%22%23D4A673%22%20stroke%3D%22%239A6B3C%22%20stroke-width%3D%220.9%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M5%2013.5%20L10%2015.8%20L7.2%2021%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C244%2C226%2C0.4)%22%20stroke-width%3D%220.7%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M19%2013%20L14.5%2017%20L17.8%2021.5%22%20fill%3D%22none%22%20stroke%3D%22rgba(120%2C78%2C38%2C0.35)%22%20stroke-width%3D%220.7%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%227.8%22%20y%3D%2214.5%22%20width%3D%228.4%22%20height%3D%224.8%22%20rx%3D%221%22%20fill%3D%22%23EC4141%22%2F%3E%3Crect%20x%3D%229.3%22%20y%3D%2216%22%20width%3D%225.4%22%20height%3D%220.9%22%20rx%3D%220.45%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2210.2%22%20y%3D%2217.6%22%20width%3D%223.6%22%20height%3D%220.7%22%20rx%3D%220.35%22%20fill%3D%22rgba(255%2C255%2C255%2C0.75)%22%2F%3E%3C%2Fsvg%3E") !important;
 }
 
-/* 隐藏原生图标：Antigravity 2.37.0 的包装容器是 <span data-testid="project-header-icon"><span><svg/></span></span>，
-   原生 svg 并非容器的直接子节点，故需连直接子 span 一并隐藏；只隐藏子节点，容器自身背景图不受影响 */
 html[data-ncm-theme]:not(#__ncm_s) [data-ncm-ws-icon="open"] > svg,
 html[data-ncm-theme]:not(#__ncm_s) [data-ncm-ws-icon="closed"] > svg,
 html[data-ncm-theme]:not(#__ncm_s) [data-ncm-ws-icon="open"] > span,
@@ -720,7 +727,7 @@ html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) :is(
   button[data-testid="send-button"],
   .agy-send-button,
   button[data-testid="input-cancel-button"]
-) svg {
+) > * {
   opacity: 0 !important;
 }
 

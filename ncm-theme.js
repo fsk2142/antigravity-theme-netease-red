@@ -1,10 +1,10 @@
 /* __AG_PLUGIN_NCM_THEME_START__ */
 /**
- * 网易云音乐标准红主题扩展脚本 (NetEase Cloud Music Red Theme · v0.1.0 云村律动融合版)
- * @ncm-version: 0.1.0
+ * 网易云音乐标准红主题扩展脚本 (NetEase Cloud Music Red Theme · v0.1.2 云村律动融合版)
+ * @ncm-version: 0.1.2
  * 兼容：船板 Antigravity 主题补丁 v6.0.x ~ v6.1.7+ (user/custom.js 沙箱)
  *
- * v0.1.0 实机审查全量修复：
+ * v0.1.2 实机审查全量修复：
  *   1. domObserver 无条件挂载于 document.documentElement，并补齐 DOMContentLoaded 回退（解决 body 未就绪冷启动失活）
  *   2. findProjectFolderIconWrap 直接识别 Antigravity 2.37.0 真实属性 [data-project-icon="folder"] / [data-testid="project-header-icon"]
  *   3. ensureNcmStyleActive 每次复核 #ncm-theme-isolated-style 位置，被移至 #ag-custom-fonts 后时自动回位其前
@@ -12,7 +12,7 @@
  *   5. 清理未赋值的 data-ncm-play-btn 死代码，统一使用实机验证的 send-button / input-cancel-button 锚点
  */
 ;(() => {
-  const NCM_NS = 'ncm-theme-v4';
+  const NCM_NS = 'ncm-theme-ncm';
   const STORAGE_KEY = 'ag_ncm_theme_mode'; // 'off' | 'light' | 'dark' | 'auto'
   const ISOLATED_STYLE_ID = 'ncm-theme-isolated-style';
   const START_MARKER = '/*' + ' __AG_PLUGIN_NCM_THEME_START__ ' + '*/';
@@ -389,7 +389,10 @@
   };
 
   const triggerSettlePulse = () => {
-    const btns = document.querySelectorAll('button[data-testid="send-button"], .agy-send-button');
+    let btns = document.querySelectorAll('button[data-testid="send-button"], .agy-send-button');
+    if (btns.length === 0) {
+      btns = document.querySelectorAll('button[data-testid="voice-start-button"]');
+    }
     btns.forEach((btn) => {
       if (!btn || !btn.classList) return;
       btn.classList.remove('ncm-settle-pulse');
@@ -411,6 +414,14 @@
       if (cancelBtn) {
         const r = cancelBtn.getBoundingClientRect();
         if (r.width > 0 && r.height > 0 && !cancelBtn.disabled) {
+          isStreaming = true;
+        }
+      }
+      if (!isStreaming) {
+        const selRow = document.querySelector(
+          '.agy-sidebar-row[data-selected="true"], [data-testid="conversation-row-sidebar"][data-selected="true"]'
+        );
+        if (selRow && (selRow.getAttribute('aria-busy') === 'true' || selRow.querySelector('[data-testid="status-loading-spinner"]'))) {
           isStreaming = true;
         }
       }
@@ -875,7 +886,7 @@
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['aria-expanded', 'data-state', 'data-visible', 'data-closed', 'hidden'],
+      attributeFilter: ['aria-expanded', 'aria-busy', 'data-selected', 'data-state', 'data-visible', 'data-closed', 'hidden'],
     });
     htmlObserver.observe(document.documentElement, {
       attributes: true,
