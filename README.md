@@ -1,8 +1,8 @@
-# 网易云音乐标准红主题补丁 v0.1.3（云村律动多面板版）
+# 网易云音乐标准红主题补丁 v0.1.4（云村律动多面板版）
 
-本补丁专为 [船板 Antigravity 主题补丁 (Anarcadia/chuanban-antigravity-theme-patch)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) `v6.0 ~ v6.1.7+` 的 `user/` 无损改装层设计，不修改 `core/` 内核，全面融合 `dsh-theme-netease-red` 精选音乐视觉元素，并将 **云村红·浅色** 与 **云村红·暗色** 嵌进 **「系统设置 → 外观界面 → 主题模式」** 胶囊栏末尾（第 8、9 格）。
+本补丁专为 [船板 Antigravity 主题补丁 (Anarcadia/chuanban-antigravity-theme-patch)](https://github.com/Anarcadia/chuanban-antigravity-theme-patch) `v6.0 ~ v6.2.2+` 的 `user/` 无损改装层设计，不修改 `core/` 内核，全面融合 `dsh-theme-netease-red` 精选音乐视觉元素，并将 **云村红·浅色** 与 **云村红·暗色** 嵌进 **「系统设置 → 外观界面 → 主题模式」** 胶囊栏末尾（第 8、9 格）。
 
-## 核心特性（v0.1.3）
+## 核心特性（v0.1.4）
 
 1. **多面板流式音浪律动与播放器交互（全面覆盖主对话 + 子 Agent + 旁白追问）**：
    - **多面板按需 42 柱频谱条**：主对话、子 Agent 面板（含无输入框的只读运行态）、旁白追问、分屏多对话以及悬浮展开输入框在流式生成时均各自浮现 42 根云村红跳动频谱条，支持排队条/审批卡智能避让、矩形相交精准遮挡检测与分栏拖拽同步对齐；结束瞬间仅对对应面板触发落针脉冲。

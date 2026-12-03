@@ -1,10 +1,10 @@
 /* __AG_PLUGIN_NCM_THEME_START__ */
 /**
- * 网易云音乐标准红主题扩展脚本 (NetEase Cloud Music Red Theme · v0.1.3 云村律动多面板版)
- * @ncm-version: 0.1.3
- * 兼容：船板 Antigravity 主题补丁 v6.0.x ~ v6.1.7+ (user/custom.js 沙箱)
+ * 网易云音乐标准红主题扩展脚本 (NetEase Cloud Music Red Theme · v0.1.4 云村律动多面板版)
+ * @ncm-version: 0.1.4
+ * 兼容：船板 Antigravity 主题补丁 v6.0.x ~ v6.2.2+ (user/custom.js 沙箱)
  *
- * v0.1.3 增强与修复：
+ * v0.1.4 增强与修复：
  *   1. 多面板按需 42 柱 EQ Dock 池：支持主对话、子 Agent 面板（含只读运行态）、旁白追问、分屏多对话与悬浮输入框同时显示各自律动条
  *   2. 排队条/审批卡智能避让 + 按矩形相交精准遮挡检测 + 320ms 轻量位置对齐守护（仅在有活跃律动条时运行）
  *   3. 侧栏 [data-testid="subagent-node"] 与副栏 [data-side-panel-strip] [data-tab-id] 补齐「正在播放」呼吸红条与迷你三柱均衡器
@@ -150,7 +150,7 @@
     }
     const head = document.head || document.documentElement;
     if (!head) return false;
-    const anchor = document.getElementById('ag-custom-fonts');
+    const anchor = document.getElementById('ag-theme-bridge-vars') || document.getElementById('ag-custom-fonts');
     let iso = document.getElementById(ISOLATED_STYLE_ID);
     if (!iso) {
       iso = markPluginNode(document.createElement('style'));
@@ -268,14 +268,11 @@
     return mode; // 'light' | 'dark'
   };
 
+  // 已对齐 DSH v1.0.0 定版：移除顶部 2px 固定红线，并自动清理旧版本残留节点
   const ensureTopBar = () => {
     if (!IS_TOP_WINDOW || !document.body) return;
-    if (document.getElementById('ncm-top-bar')) return;
-    const bar = markPluginNode(document.createElement('div'));
-    bar.id = 'ncm-top-bar';
-    bar.className = 'ncm-top-bar';
-    bar.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(bar);
+    const oldBar = document.getElementById('ncm-top-bar');
+    if (oldBar) oldBar.remove();
   };
 
   const createEqDockElement = () => {
@@ -779,7 +776,7 @@
     const wrap = markPluginNode(document.createElement('span'));
     wrap.className = small ? 'ncm-vinyl ncm-vinyl--sm' : 'ncm-vinyl';
     wrap.setAttribute('aria-hidden', 'true');
-    wrap.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" xmlns="${SVG_NS}"><circle cx="12" cy="12" r="10.5" fill="#1D1D22" stroke="#EC4141" stroke-width="1.5"/><circle cx="12" cy="12" r="7.4" stroke="rgba(255,255,255,0.14)" stroke-width="1" stroke-dasharray="2.4 2.4"/><circle cx="12" cy="12" r="4.2" fill="#EC4141"/><circle cx="12" cy="12" r="1.4" fill="#FFFFFF"/></svg>`;
+    wrap.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" xmlns="${SVG_NS}"><circle cx="12" cy="12" r="10.5" fill="#211F24" stroke="#EC4141" stroke-width="1.5"/><circle cx="12" cy="12" r="7.4" stroke="rgba(255,255,255,0.14)" stroke-width="1" stroke-dasharray="2.4 2.4"/><circle cx="12" cy="12" r="4.2" fill="#EC4141"/><circle cx="12" cy="12" r="1.4" fill="#FFFFFF"/></svg>`;
     return wrap;
   };
 
@@ -912,6 +909,25 @@
     taAttrObserver.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   };
 
+  let lastCurtainHex = '';
+  const syncCurtainThemeColor = (effective) => {
+    if (!IS_TOP_WINDOW) return;
+    if (!effective) {
+      lastCurtainHex = '';
+      return;
+    }
+    try {
+      const setThemeColor = window.electronNative && window.electronNative.wcvBrowser && window.electronNative.wcvBrowser.setThemeColor;
+      if (typeof setThemeColor !== 'function') return;
+      const hex = effective === 'dark' ? '#211F24' : '#F7F4F5';
+      if (lastCurtainHex !== hex) {
+        lastCurtainHex = hex;
+        window.__ag_last_curtain_hex = hex;
+        Promise.resolve(setThemeColor(hex)).catch(() => {});
+      }
+    } catch {}
+  };
+
   function applyThemeAndUI() {
     if (disposed) return;
     try {
@@ -923,6 +939,7 @@
         if (html && html.hasAttribute('data-ncm-theme')) {
           html.removeAttribute('data-ncm-theme');
         }
+        syncCurtainThemeColor(null);
         removeVisualDecorations();
         return;
       }
@@ -932,6 +949,7 @@
       }
 
       if (IS_TOP_WINDOW) {
+        syncCurtainThemeColor(effective);
         ensureTopBar();
         syncStreamingState();
         syncSidebarEnhancements();

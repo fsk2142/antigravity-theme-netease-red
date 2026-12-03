@@ -1,8 +1,8 @@
 /* __AG_PLUGIN_NCM_THEME_START__ */
 /* ============================================================================
- * 网易云音乐标准红主题补丁 (NetEase Cloud Music Red Theme · v0.1.3 云村律动多面板版)
- * @ncm-version: 0.1.3
- * 兼容：船板 Antigravity 主题补丁 v6.0.x ~ v6.1.7+ (user/custom.css 无损改装层)
+ * 网易云音乐标准红主题补丁 (NetEase Cloud Music Red Theme · v0.1.4 云村律动多面板版)
+ * @ncm-version: 0.1.4
+ * 兼容：船板 Antigravity 主题补丁 v6.0.x ~ v6.2.2+ (user/custom.css 无损改装层)
  *       Antigravity 2.34.0+ / 2.35.x / 2.36.0+ / 2.37.0+
  * ============================================================================ */
 
@@ -56,7 +56,7 @@ html[data-ncm-theme="dark"]:not(#__ncm_s):not(#__ncm_s2) [data-slot="toggle-grou
  * 1. 云村红 · 浅色版 (html[data-ncm-theme="light"])
  * ============================================================================ */
 html[data-ncm-theme="light"]:not(#__ncm_s),
-html[data-ncm-theme="light"]:not(#__ncm_s) body {
+html[data-ncm-theme="light"]:not(#__ncm_s) body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) {
   color-scheme: light !important;
 
   /* 清除草墨石砚 / 幽林深色等预设残留纹理，避免串底 */
@@ -70,40 +70,40 @@ html[data-ncm-theme="light"]:not(#__ncm_s) body {
   --ncm-red-think: #D33A31;
   --ncm-red-soft: #FDECEC;
   --ncm-red-soft-alpha: rgba(236, 65, 65, 0.12);
-  --ncm-red-bubble: #FDF2F2;
-  --ncm-red-bubble-hi: #FCE1E1;
+  --ncm-red-bubble: #FCEEEF;
+  --ncm-red-bubble-hi: #F8DCDF;
 
-  --bg-layer-0: #FFFFFF;
-  --bg-layer-1: #F9F9FA;
-  --bg-layer-2: #F5F5F7;
-  --bg-layer-3: #EFEFF2;
-  --bg-layer-4: #E7E7EC;
+  --bg-layer-0: #F7F4F5;
+  --bg-layer-1: #F7F4F5;
+  --bg-layer-2: #F1ECEE;
+  --bg-layer-3: #EAE3E6;
+  --bg-layer-4: #E0D8DC;
 
-  --ncm-sidebar-bg: #F6F6F7;
+  --ncm-sidebar-bg: #EFEBEC;
   --ncm-sidebar-active: #FCEAEA;
-  --ncm-card-bg: #FAFAFB;
-  --ncm-popover-bg: #FFFFFF;
+  --ncm-card-bg: #FCFBFB;
+  --ncm-popover-bg: #FCFBFB;
 
-  --ncm-border-1: #ECECEF;
-  --ncm-border-2: #E2E2E7;
-  --ncm-border-3: #D4D4DC;
-  --ncm-border-4: #C2C2CC;
+  --ncm-border-1: #E5DDE0;
+  --ncm-border-2: #D8CFD3;
+  --ncm-border-3: #C7BCC1;
+  --ncm-border-4: #B3A6AC;
 
-  --ncm-text-1: #262626;
-  --ncm-text-2: #434343;
-  --ncm-text-3: #595959;
-  --ncm-text-4: #737373;
-  --ncm-text-5: #8C8C8C;
+  --ncm-text-1: #221F21;
+  --ncm-text-2: #3E383B;
+  --ncm-text-3: #5C5458;
+  --ncm-text-4: #736A6E;
+  --ncm-text-5: #8B8185;
 
-  --ncm-code-block-bg: #F7F7F9;
-  --ncm-code-banner-bg: #EFEFF3;
+  --ncm-code-block-bg: #F2EDEF;
+  --ncm-code-banner-bg: #E9E2E5;
   --ncm-code-inline-bg: #FDF0F0;
-  --ncm-scrollbar: #DFDFE5;
+  --ncm-scrollbar: #D5CCD0;
 
-  /* --- 输入框立体外框令牌（对齐 DSH v0.1.20） --- */
-  --ncm-composer-bg: #FAFAFB;
-  --ncm-composer-border: #DDDDE0;
-  --ncm-composer-bezel: #EFEFF2;
+  /* --- 输入框立体外框令牌（对齐 DSH v1.0.0 定版） --- */
+  --ncm-composer-bg: #FCFBFB;
+  --ncm-composer-border: #D4CACE;
+  --ncm-composer-bezel: #EAE3E6;
   --ncm-composer-bezel-edge: rgba(0, 0, 0, 0.045);
   --ncm-composer-highlight: #FFFFFF;
 
@@ -126,6 +126,9 @@ html[data-ncm-theme="light"]:not(#__ncm_s) body {
   --body-background: var(--bg-layer-0) !important;
   --content: var(--bg-layer-0) !important;
   --foreground: var(--ncm-text-1) !important;
+  --vscode-editor-background: var(--bg-layer-0) !important;
+  --vscode-foreground: var(--ncm-text-1) !important;
+  --code-foreground: var(--ncm-text-1) !important;
 
   --shell: var(--ncm-sidebar-bg) !important;
   --sidebar: var(--ncm-sidebar-bg) !important;
@@ -143,6 +146,8 @@ html[data-ncm-theme="light"]:not(#__ncm_s) body {
   --glass: var(--ncm-popover-bg) !important;
   --glass-border: var(--ncm-border-2) !important;
   --glass-highlight: transparent !important;
+  --popover: var(--ncm-popover-bg) !important;
+  --popover-foreground: var(--ncm-text-1) !important;
 
   --secondary: var(--bg-layer-2) !important;
   --secondary-foreground: var(--ncm-text-2) !important;
@@ -158,6 +163,7 @@ html[data-ncm-theme="light"]:not(#__ncm_s) body {
 
   --primary: var(--ncm-red) !important;
   --primary-foreground: #FFFFFF !important;
+  --accent: var(--ncm-red) !important;
   --cta: var(--ncm-red) !important;
   --cta-foreground: #FFFFFF !important;
   --link: var(--ncm-red-link) !important;
@@ -189,13 +195,13 @@ html[data-ncm-theme="light"]:not(#__ncm_s) body {
   --ag-composer-card-bg: var(--ncm-composer-bg) !important;
   --ag-composer-card-border: var(--ncm-composer-border) !important;
   --ag-composer-card-focus-border: rgba(236, 65, 65, 0.55) !important;
-  --ag-composer-card-shadow: 0 0 0 4px var(--ncm-composer-bezel), 0 0 0 5px var(--ncm-composer-bezel-edge), inset 0 1px 0 var(--ncm-composer-highlight), 0 3px 12px rgba(0, 0, 0, 0.04) !important;
-  --ag-composer-card-focus-shadow: 0 0 0 4px rgba(236, 65, 65, 0.12), 0 0 0 5px rgba(236, 65, 65, 0.24), inset 0 1px 0 var(--ncm-composer-highlight), 0 6px 20px rgba(236, 65, 65, 0.12) !important;
+  --ag-composer-card-shadow: 0 0 0 2.5px var(--ncm-composer-bezel), 0 0 0 3.5px var(--ncm-composer-bezel-edge), inset 0 1px 0 var(--ncm-composer-highlight), 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+  --ag-composer-card-focus-shadow: 0 0 0 2.5px rgba(236, 65, 65, 0.10), 0 0 0 3.5px rgba(236, 65, 65, 0.20), inset 0 1px 0 var(--ncm-composer-highlight), 0 4px 14px rgba(236, 65, 65, 0.10) !important;
   --ag-seal-chat-border: var(--ncm-composer-border) !important;
   --ag-seal-chat-hover-border: rgba(236, 65, 65, 0.45) !important;
-  --ag-seal-chat-shadow: 0 0 0 4px var(--ncm-composer-bezel), 0 0 0 5px var(--ncm-composer-bezel-edge), 0 2px 10px -2px rgba(0, 0, 0, 0.05) !important;
+  --ag-seal-chat-shadow: 0 0 0 2.5px var(--ncm-composer-bezel), 0 0 0 3.5px var(--ncm-composer-bezel-edge), 0 2px 10px -2px rgba(0, 0, 0, 0.04) !important;
   --ag-seal-chat-focus-border: rgba(236, 65, 65, 0.60) !important;
-  --ag-seal-chat-focus-shadow: 0 0 0 4px rgba(236, 65, 65, 0.12), 0 0 0 5px rgba(236, 65, 65, 0.24), 0 6px 20px rgba(236, 65, 65, 0.12) !important;
+  --ag-seal-chat-focus-shadow: 0 0 0 2.5px rgba(236, 65, 65, 0.10), 0 0 0 3.5px rgba(236, 65, 65, 0.20), 0 4px 14px rgba(236, 65, 65, 0.10) !important;
   --ag-composer-top-fg: var(--ncm-text-3) !important;
   --ag-composer-top-hover-bg: var(--ncm-red-soft) !important;
   --ag-composer-top-hover-fg: var(--ncm-red) !important;
@@ -238,7 +244,7 @@ html[data-ncm-theme="light"]:not(#__ncm_s) body {
   --ag-ta-tint: var(--ncm-red-soft) !important;
 
   /* 贡献热力图 5 档云村红色阶 */
-  --ag-ta-hm-0: #EFEFF2 !important;
+  --ag-ta-hm-0: #EFE6E6 !important;
   --ag-ta-hm-1: rgba(236, 65, 65, 0.22) !important;
   --ag-ta-hm-2: rgba(236, 65, 65, 0.45) !important;
   --ag-ta-hm-3: rgba(236, 65, 65, 0.72) !important;
@@ -257,7 +263,7 @@ html[data-ncm-theme="light"]:not(#__ncm_s) body {
  * 2. 云村红 · 暗色版 (html[data-ncm-theme="dark"])
  * ============================================================================ */
 html[data-ncm-theme="dark"]:not(#__ncm_s),
-html[data-ncm-theme="dark"]:not(#__ncm_s) body {
+html[data-ncm-theme="dark"]:not(#__ncm_s) body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) {
   color-scheme: dark !important;
 
   /* 清除草墨石砚 / 幽林深色等预设残留纹理，避免串底 */
@@ -271,41 +277,41 @@ html[data-ncm-theme="dark"]:not(#__ncm_s) body {
   --ncm-red-think: #FF6464;
   --ncm-red-soft: rgba(236, 65, 65, 0.18);
   --ncm-red-soft-alpha: rgba(236, 65, 65, 0.18);
-  --ncm-red-bubble: #2A2024;
-  --ncm-red-bubble-hi: #3B2328;
+  --ncm-red-bubble: #32262B;
+  --ncm-red-bubble-hi: #432A30;
 
-  --bg-layer-0: #19191C;
-  --bg-layer-1: #1D1D21;
-  --bg-layer-2: #222227;
-  --bg-layer-3: #27272D;
-  --bg-layer-4: #2E2E36;
+  --bg-layer-0: #211F24;
+  --bg-layer-1: #252329;
+  --bg-layer-2: #2A272F;
+  --bg-layer-3: #302D36;
+  --bg-layer-4: #38343F;
 
-  --ncm-sidebar-bg: #141417;
+  --ncm-sidebar-bg: #1C1A1F;
   --ncm-sidebar-active: rgba(236, 65, 65, 0.18);
-  --ncm-card-bg: #232329;
-  --ncm-popover-bg: #24242A;
+  --ncm-card-bg: #2B2830;
+  --ncm-popover-bg: #2C2932;
 
-  --ncm-border-1: #2D2D35;
-  --ncm-border-2: #363640;
-  --ncm-border-3: #444450;
-  --ncm-border-4: #525260;
+  --ncm-border-1: #38343E;
+  --ncm-border-2: #433E4A;
+  --ncm-border-3: #524C5A;
+  --ncm-border-4: #635C6C;
 
-  --ncm-text-1: #EFEFF2;
-  --ncm-text-2: #C9C9D2;
-  --ncm-text-3: #9F9FAB;
-  --ncm-text-4: #858594;
-  --ncm-text-5: #6E6E7D;
+  --ncm-text-1: #E6E2E5;
+  --ncm-text-2: #C2BCC2;
+  --ncm-text-3: #9E969E;
+  --ncm-text-4: #847C85;
+  --ncm-text-5: #7B727D;
 
-  --ncm-code-block-bg: #141417;
-  --ncm-code-banner-bg: #1E1E24;
+  --ncm-code-block-bg: #1C1A20;
+  --ncm-code-banner-bg: #26232B;
   --ncm-code-inline-bg: rgba(236, 65, 65, 0.16);
-  --ncm-scrollbar: #3A3A44;
+  --ncm-scrollbar: #48434F;
 
-  /* --- 输入框立体外框令牌（对齐 DSH v0.1.20 暗色） --- */
-  --ncm-composer-bg: #1F1F26;
-  --ncm-composer-border: #343440;
-  --ncm-composer-bezel: #15151B;
-  --ncm-composer-bezel-edge: rgba(255, 255, 255, 0.065);
+  /* --- 输入框立体外框令牌（对齐 DSH v1.0.0 定版暗色） --- */
+  --ncm-composer-bg: #2B2830;
+  --ncm-composer-border: #443F4C;
+  --ncm-composer-bezel: #1D1B21;
+  --ncm-composer-bezel-edge: rgba(255, 255, 255, 0.07);
   --ncm-composer-highlight: rgba(255, 255, 255, 0.04);
 
   /* --- 字体栈 --- */
@@ -327,6 +333,9 @@ html[data-ncm-theme="dark"]:not(#__ncm_s) body {
   --body-background: var(--bg-layer-0) !important;
   --content: var(--bg-layer-0) !important;
   --foreground: var(--ncm-text-1) !important;
+  --vscode-editor-background: var(--bg-layer-0) !important;
+  --vscode-foreground: var(--ncm-text-1) !important;
+  --code-foreground: var(--ncm-text-1) !important;
 
   --shell: var(--ncm-sidebar-bg) !important;
   --sidebar: var(--ncm-sidebar-bg) !important;
@@ -344,6 +353,8 @@ html[data-ncm-theme="dark"]:not(#__ncm_s) body {
   --glass: var(--ncm-popover-bg) !important;
   --glass-border: var(--ncm-border-2) !important;
   --glass-highlight: rgba(255, 255, 255, 0.04) !important;
+  --popover: var(--ncm-popover-bg) !important;
+  --popover-foreground: var(--ncm-text-1) !important;
 
   --secondary: var(--bg-layer-2) !important;
   --secondary-foreground: var(--ncm-text-2) !important;
@@ -359,6 +370,7 @@ html[data-ncm-theme="dark"]:not(#__ncm_s) body {
 
   --primary: var(--ncm-red) !important;
   --primary-foreground: #FFFFFF !important;
+  --accent: var(--ncm-red) !important;
   --cta: var(--ncm-red) !important;
   --cta-foreground: #FFFFFF !important;
   --link: var(--ncm-red-link) !important;
@@ -390,13 +402,13 @@ html[data-ncm-theme="dark"]:not(#__ncm_s) body {
   --ag-composer-card-bg: var(--ncm-composer-bg) !important;
   --ag-composer-card-border: var(--ncm-composer-border) !important;
   --ag-composer-card-focus-border: rgba(236, 65, 65, 0.65) !important;
-  --ag-composer-card-shadow: 0 0 0 4px var(--ncm-composer-bezel), 0 0 0 5px var(--ncm-composer-bezel-edge), inset 0 1px 0 var(--ncm-composer-highlight), 0 3px 12px rgba(0, 0, 0, 0.38) !important;
-  --ag-composer-card-focus-shadow: 0 0 0 4px rgba(236, 65, 65, 0.16), 0 0 0 5px rgba(236, 65, 65, 0.32), inset 0 1px 0 var(--ncm-composer-highlight), 0 6px 20px rgba(236, 65, 65, 0.16) !important;
+  --ag-composer-card-shadow: 0 0 0 2.5px var(--ncm-composer-bezel), 0 0 0 3.5px var(--ncm-composer-bezel-edge), inset 0 1px 0 var(--ncm-composer-highlight), 0 2px 10px rgba(0, 0, 0, 0.36) !important;
+  --ag-composer-card-focus-shadow: 0 0 0 2.5px rgba(236, 65, 65, 0.12), 0 0 0 3.5px rgba(236, 65, 65, 0.24), inset 0 1px 0 var(--ncm-composer-highlight), 0 4px 14px rgba(236, 65, 65, 0.14) !important;
   --ag-seal-chat-border: var(--ncm-composer-border) !important;
   --ag-seal-chat-hover-border: rgba(236, 65, 65, 0.55) !important;
-  --ag-seal-chat-shadow: 0 0 0 4px var(--ncm-composer-bezel), 0 0 0 5px var(--ncm-composer-bezel-edge), 0 2px 10px -2px rgba(0, 0, 0, 0.38) !important;
+  --ag-seal-chat-shadow: 0 0 0 2.5px var(--ncm-composer-bezel), 0 0 0 3.5px var(--ncm-composer-bezel-edge), 0 2px 10px -2px rgba(0, 0, 0, 0.36) !important;
   --ag-seal-chat-focus-border: rgba(236, 65, 65, 0.72) !important;
-  --ag-seal-chat-focus-shadow: 0 0 0 4px rgba(236, 65, 65, 0.16), 0 0 0 5px rgba(236, 65, 65, 0.32), 0 6px 20px rgba(236, 65, 65, 0.16) !important;
+  --ag-seal-chat-focus-shadow: 0 0 0 2.5px rgba(236, 65, 65, 0.12), 0 0 0 3.5px rgba(236, 65, 65, 0.24), 0 4px 14px rgba(236, 65, 65, 0.14) !important;
   --ag-composer-top-fg: var(--ncm-text-3) !important;
   --ag-composer-top-hover-bg: var(--ncm-red-soft) !important;
   --ag-composer-top-hover-fg: var(--ncm-red-link) !important;
@@ -454,6 +466,27 @@ html[data-ncm-theme="dark"]:not(#__ncm_s) body {
   --ag-ta-c6: #525260 !important;
 }
 
+/* ============================================================================
+ * 2.5 Antigravity 2.37.0+ 网页控制（三层 WebContentsView 开孔透明穿透守卫）
+ *     & 船板 v6.2.0+ 桥接壁纸隔离（防止网页控制白屏与草墨石砚壁纸串底）
+ * ============================================================================ */
+html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) :is(
+  body[data-has-browser-hole="true"],
+  body[data-has-drawer-browser-hole="true"],
+  body[data-has-three-layer-browser-hole="true"],
+  [data-has-browser-hole="true"],
+  .browser-hole-ancestor
+) {
+  --body-background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* 隐藏船板 v6.2.0+ 注入的草墨石砚/预设壁纸层，防止切入云村红时串底或遮挡开孔 */
+html[data-ncm-theme]:not(#__ncm_s) :is([data-chuanban-bridge-wallpaper], [data-plugin-theme-wallpaper]) {
+  display: none !important;
+}
+
 /* 兼容 Antigravity 2.36.0+ boxed 气泡（Tailwind v4 @layer utilities !important），在 native 原版配色下同样生效 */
 @layer base {
   html[data-ncm-theme]:not(#__ncm_s) [data-testid="agent-message-bubble"] :is([data-markdown-root], .select-text, .prose, .markdown) :not(pre) > code {
@@ -500,31 +533,8 @@ html[data-ncm-theme]:not(#__ncm_s) :is(
 }
 
 /* ============================================================================
- * 4. 顶部 2px 渐变彩条（流式生成时触发流光波浪，零伪元素占用）
+ * 4. 非云村红主题时隐藏所有插件装饰节点（已对齐 DSH v1.0.0，移除顶部 2px 红线）
  * ============================================================================ */
-@keyframes ncm-bar-wave {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
-}
-
-.ncm-top-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  z-index: 9990;
-  pointer-events: none;
-  background: linear-gradient(90deg, #C20C0C 0%, #EC4141 55%, #FF5A5A 100%);
-  box-shadow: 0 1px 6px rgba(236, 65, 65, 0.32);
-}
-
-html[data-ncm-theme][data-ncm-streaming="1"]:not(#__ncm_s) .ncm-top-bar {
-  background: linear-gradient(90deg, #C20C0C 0%, #EC4141 35%, #FFD1D1 50%, #EC4141 65%, #C20C0C 100%);
-  background-size: 200% 100%;
-  animation: ncm-bar-wave 1.8s linear infinite;
-}
-
 html:not([data-ncm-theme]) .ncm-top-bar,
 html:not([data-ncm-theme]) .ncm-eq-dock,
 html:not([data-ncm-theme]) .ncm-mini-eq,
@@ -675,7 +685,7 @@ html[data-ncm-theme]:not(#__ncm_s):not(#__ncm_s2) :is(
 /* 兼容船板 v6.1.5 副栏最大化悬浮输入框：保持悬浮高程投影与聚焦红晕 */
 html[data-ncm-theme="light"]:not(#__ncm_s):not(#__ncm_s2) :is(.agy-floating-composer-pill.surface-composer, .agy-floating-composer-expanded .surface-composer) {
   box-shadow:
-    0 0 0 3px var(--ncm-composer-bezel),
+    0 0 0 2.5px var(--ncm-composer-bezel),
     0 12px 30px -8px rgba(15, 20, 18, 0.16),
     0 4px 10px -2px rgba(15, 20, 18, 0.07) !important;
 }
@@ -690,7 +700,7 @@ html[data-ncm-theme="light"]:not(#__ncm_s):not(#__ncm_s2) :is(.agy-floating-comp
 
 html[data-ncm-theme="dark"]:not(#__ncm_s):not(#__ncm_s2) :is(.agy-floating-composer-pill.surface-composer, .agy-floating-composer-expanded .surface-composer) {
   box-shadow:
-    0 0 0 3px var(--ncm-composer-bezel),
+    0 0 0 2.5px var(--ncm-composer-bezel),
     0 16px 40px -10px rgba(0, 0, 0, 0.56),
     0 4px 14px -2px rgba(0, 0, 0, 0.36) !important;
 }
